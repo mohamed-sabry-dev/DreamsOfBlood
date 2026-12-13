@@ -1,5 +1,6 @@
 using System;
 using DreamsOfBlood.Core;
+using DreamsOfBlood.World;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -40,10 +41,10 @@ namespace DreamsOfBlood.UI
         [SerializeField] private Button quitButton;
 
         [Header("LevelsScene Buttons")]
-        [SerializeField] private Button floor1Button;
-        [SerializeField] private Button floor2Button;
-        [SerializeField] private Button floor3Button;
-        [SerializeField] private Button floor4Button;
+        [SerializeField] private Button mallButton;
+        [SerializeField] private Button victimApartmentButton;
+        [SerializeField] private Button killerApartmentButton;
+        [SerializeField] private Button policeStationButton;
         [SerializeField] private Button backButton;
 
         [Header("PauseScene Buttons")]
@@ -69,7 +70,7 @@ namespace DreamsOfBlood.UI
         {
             _resolvedMode = ResolveScreenMode();
             EnsureSceneFlowManager();
-            HandleAdditivePauseSceneComponents();
+            HandleAdditiveOverlayComponents();
             RegisterButtonListeners();
             PopulateDynamicText();
         }
@@ -81,7 +82,7 @@ namespace DreamsOfBlood.UI
 
         public void OnPlayClicked()
         {
-            SelectFloor(1);
+            SelectLocation(ZoneId.Mall);
             EnsureSceneFlowManager().LoadMainScene();
         }
 
@@ -97,13 +98,35 @@ namespace DreamsOfBlood.UI
 
         public void OnFloorSelected(int floorNumber)
         {
-            SelectFloor(floorNumber);
-            EnsureSceneFlowManager().LoadMainScene();
+            OnLocationSelected((ZoneId)Mathf.Clamp(floorNumber - 1, 0, 3));
+        }
+
+        public void OnLocationSelected(ZoneId zone)
+        {
+            SelectLocation(zone);
+            Scene mainScene = SceneManager.GetSceneByName(SceneFlowManager.MainSceneName);
+            if (mainScene.IsValid() && mainScene.isLoaded)
+            {
+                ZoneRegistry.TeleportActivePlayer(zone);
+                EnsureSceneFlowManager().CloseLevelsOverlay();
+            }
+            else
+            {
+                EnsureSceneFlowManager().LoadMainScene();
+            }
         }
 
         public void OnBackClicked()
         {
-            EnsureSceneFlowManager().LoadStartScene();
+            Scene mainScene = SceneManager.GetSceneByName(SceneFlowManager.MainSceneName);
+            if (SceneManager.sceneCount > 1 && mainScene.IsValid() && mainScene.isLoaded)
+            {
+                EnsureSceneFlowManager().CloseLevelsOverlay();
+            }
+            else
+            {
+                EnsureSceneFlowManager().LoadStartScene();
+            }
         }
 
         public void OnResumeClicked()
@@ -145,9 +168,10 @@ namespace DreamsOfBlood.UI
             summaryText.text = $"Score: {score:N0}   |   Time: {minutes:00}:{seconds:00}";
         }
 
-        private static void SelectFloor(int floorNumber)
+        private static void SelectLocation(ZoneId zone)
         {
-            SelectedStartingFloor = Mathf.Clamp(floorNumber, 1, 4);
+            SelectedStartingFloor = (int)zone + 1;
+            ZoneRegistry.SetPendingZone(zone);
             PlayerPrefs.SetInt(SelectedFloorPrefKey, SelectedStartingFloor);
             PlayerPrefs.Save();
         }
@@ -202,18 +226,18 @@ namespace DreamsOfBlood.UI
         }
 
         /// <summary>
-        /// When PauseScene is loaded additively over MainScene, suppress duplicate cameras,
-        /// AudioListeners, and EventSystems belonging only to the PauseScene overlay.
+        /// When PauseScene or LevelsScene is loaded additively over MainScene, suppress duplicate
+        /// cameras, AudioListeners, and EventSystems belonging only to the overlay scene.
         /// </summary>
-        private void HandleAdditivePauseSceneComponents()
+        private void HandleAdditiveOverlayComponents()
         {
-            if (_resolvedMode != UIScreenMode.PauseMenu || SceneManager.sceneCount <= 1)
+            if ((_resolvedMode != UIScreenMode.PauseMenu && _resolvedMode != UIScreenMode.LevelsMenu) || SceneManager.sceneCount <= 1)
             {
                 return;
             }
 
-            Scene pauseScene = gameObject.scene;
-            GameObject[] rootObjects = pauseScene.GetRootGameObjects();
+            Scene overlayScene = gameObject.scene;
+            GameObject[] rootObjects = overlayScene.GetRootGameObjects();
             for (int i = 0; i < rootObjects.Length; i++)
             {
                 Camera[] cameras = rootObjects[i].GetComponentsInChildren<Camera>(true);
@@ -228,12 +252,12 @@ namespace DreamsOfBlood.UI
                     listeners[l].enabled = false;
                 }
 
-                if (EventSystem.current != null && EventSystem.current.gameObject.scene != pauseScene)
+                if (EventSystem.current != null && EventSystem.current.gameObject.scene != overlayScene)
                 {
-                    EventSystem[] pauseEventSystems = rootObjects[i].GetComponentsInChildren<EventSystem>(true);
-                    for (int e = 0; e < pauseEventSystems.Length; e++)
+                    EventSystem[] overlayEventSystems = rootObjects[i].GetComponentsInChildren<EventSystem>(true);
+                    for (int e = 0; e < overlayEventSystems.Length; e++)
                     {
-                        pauseEventSystems[e].gameObject.SetActive(false);
+                        overlayEventSystems[e].gameObject.SetActive(false);
                     }
                 }
             }
@@ -260,10 +284,10 @@ namespace DreamsOfBlood.UI
             if (levelsButton != null) levelsButton.onClick.AddListener(OnLevelsClicked);
             if (quitButton != null) quitButton.onClick.AddListener(OnQuitClicked);
 
-            if (floor1Button != null) floor1Button.onClick.AddListener(OnFloor1Clicked);
-            if (floor2Button != null) floor2Button.onClick.AddListener(OnFloor2Clicked);
-            if (floor3Button != null) floor3Button.onClick.AddListener(OnFloor3Clicked);
-            if (floor4Button != null) floor4Button.onClick.AddListener(OnFloor4Clicked);
+            if (mallButton != null) mallButton.onClick.AddListener(OnMallClicked);
+            if (victimApartmentButton != null) victimApartmentButton.onClick.AddListener(OnVictimApartmentClicked);
+            if (killerApartmentButton != null) killerApartmentButton.onClick.AddListener(OnKillerApartmentClicked);
+            if (policeStationButton != null) policeStationButton.onClick.AddListener(OnPoliceStationClicked);
             if (backButton != null) backButton.onClick.AddListener(OnBackClicked);
 
             if (resumeButton != null) resumeButton.onClick.AddListener(OnResumeClicked);
@@ -280,10 +304,10 @@ namespace DreamsOfBlood.UI
             if (levelsButton != null) levelsButton.onClick.RemoveListener(OnLevelsClicked);
             if (quitButton != null) quitButton.onClick.RemoveListener(OnQuitClicked);
 
-            if (floor1Button != null) floor1Button.onClick.RemoveListener(OnFloor1Clicked);
-            if (floor2Button != null) floor2Button.onClick.RemoveListener(OnFloor2Clicked);
-            if (floor3Button != null) floor3Button.onClick.RemoveListener(OnFloor3Clicked);
-            if (floor4Button != null) floor4Button.onClick.RemoveListener(OnFloor4Clicked);
+            if (mallButton != null) mallButton.onClick.RemoveListener(OnMallClicked);
+            if (victimApartmentButton != null) victimApartmentButton.onClick.RemoveListener(OnVictimApartmentClicked);
+            if (killerApartmentButton != null) killerApartmentButton.onClick.RemoveListener(OnKillerApartmentClicked);
+            if (policeStationButton != null) policeStationButton.onClick.RemoveListener(OnPoliceStationClicked);
             if (backButton != null) backButton.onClick.RemoveListener(OnBackClicked);
 
             if (resumeButton != null) resumeButton.onClick.RemoveListener(OnResumeClicked);
@@ -294,9 +318,9 @@ namespace DreamsOfBlood.UI
             if (mainMenuButton != null) mainMenuButton.onClick.RemoveListener(OnMainMenuClicked);
         }
 
-        private void OnFloor1Clicked() => OnFloorSelected(1);
-        private void OnFloor2Clicked() => OnFloorSelected(2);
-        private void OnFloor3Clicked() => OnFloorSelected(3);
-        private void OnFloor4Clicked() => OnFloorSelected(4);
+        private void OnMallClicked() => OnLocationSelected(ZoneId.Mall);
+        private void OnVictimApartmentClicked() => OnLocationSelected(ZoneId.VictimApartment);
+        private void OnKillerApartmentClicked() => OnLocationSelected(ZoneId.KillerApartment);
+        private void OnPoliceStationClicked() => OnLocationSelected(ZoneId.PoliceStation);
     }
 }

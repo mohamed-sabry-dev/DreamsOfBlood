@@ -1,21 +1,23 @@
 # Dreams of Blood — Core Game Design Document (GDD)
 
 ## Project Overview
-* **Genre:** 4-Floor Vertical Investigation & Murder Mystery
+* **Genre:** 4-Zone Investigation & Murder Mystery
 * **Engine:** Unity 6000.3.25f1
 * **Team:** 6-Person Student Development Team (Faculty of Computer and Information Sciences, Ain Shams University)
 
 ## Design Pillars
-1. **Vertical Architecture:** Four distinct floors stacked along the Y-axis representing a multi-tier manor.
-2. **Time-Sensitive Investigation:** Clues must be gathered before the in-game timer expires.
-3. **Atmospheric Horror:** Dynamic point lighting, tight corridors, and immersive audio cues.
+1. **Four-Zone World:** Four interconnected locations inside `MainScene` (Mall, Victim's Apartment, Killer's Apartment, Police Station) replacing the earlier 4-floor blockout.
+2. **Apartment Clue Investigation:** Evidence and clues are placed exclusively inside the Victim's Apartment and the Killer's Apartment (no outdoor garbage-bin clues).
+3. **Boolean Mall Progression:** No Inventory scene or item icons; mall purchases toggle plain `bool` flags (`false` -> `true`) via `MallPurchases`.
+4. **In-Place Fast Travel:** Opening `LevelsScene` additively over `MainScene` lets the player teleport directly between the 4 zones without reloading `MainScene`.
 
-## Floor Layout Specs (Y-Axis Coordinates)
-* **Floor 1 (Entrance / Lobby):** Y = 0.0 — Reception, main entrance, and initial evidence logs.
-* **Floor 2 (Living Quarters):** Y = 10.0 — Guest rooms, personal journals, and secondary clues.
-* **Floor 3 (Study & Archives):** Y = 20.0 — Classified documents, locked cabinets, and primary suspect alibis.
-* **Floor 4 (The Master Penthouse):** Y = 30.0 — Crime scene room, final accusation terminal, and boss logic.
+## Zone Layout Specs (`MainScene`)
+* **Mall (`Assets/Models/mall.fbx`):** Commercial hub where the player can purchase investigation supplies (`MallPurchases` boolean flags via `MallItemTrigger`).
+* **Victim's Apartment (`Assets/Models/MichelleApartmentGTA4EeveePacked.fbx`):** Crime scene containing victim-side apartment clues (`ClueItem`).
+* **Killer's Apartment (`Assets/Models/apartment.fbx`):** Suspect residence containing incriminating apartment clues (`ClueItem`).
+* **Police Station (`Assets/Models/police station.fbx`):** Investigation headquarters where collected apartment clues are evaluated by `CaseManager` for case submission.
+* **Characters:** `Assets/Models/player.fbx` (active player avatar) and `Assets/Models/character.fbx` (NPC/suspect, with the intersecting `Icosphere` mesh disabled).
 
 ## Win / Loss Conditions
-* **Win Condition:** Correctly identify the killer and present all necessary evidence before the dawn timer hits zero.
-* **Loss Condition:** Time expires or an incorrect accusation is submitted, leading to the `LevelLostScene`.
+* **Win Condition:** Collect the required clues from the Victim's and Killer's apartments and submit the case at the Police Station (`CaseManager`), loading `LevelWonScene`.
+* **Loss Condition:** Submit an incomplete/incorrect case at the Police Station or fail case conditions, loading `LevelLostScene`.

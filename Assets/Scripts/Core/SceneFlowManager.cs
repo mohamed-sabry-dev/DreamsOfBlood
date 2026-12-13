@@ -37,21 +37,29 @@ namespace DreamsOfBlood.Core
 
         [Header("Pause Settings")]
         [SerializeField] private bool allowEscapeToggle = true;
+        [SerializeField] private bool allowLevelsOverlayKey = true;
         [SerializeField] private bool manageCursorOnPause = true;
         [SerializeField] private string[] pausableSceneNames = { MainSceneName };
 
         private bool _isPauseOperationInProgress;
+        private bool _isLevelsOperationInProgress;
         private CursorLockMode _previousCursorLockMode = CursorLockMode.None;
         private bool _previousCursorVisible = true;
 
         /// <summary>True while PauseScene is loaded additively and gameplay is paused.</summary>
         public bool IsPaused { get; private set; }
 
+        /// <summary>True while LevelsScene is loaded additively over gameplay.</summary>
+        public bool IsLevelsOverlayOpen { get; private set; }
+
         /// <summary>True while a single-scene transition is in progress.</summary>
         public bool IsTransitioning { get; private set; }
 
         /// <summary>Raised whenever the game enters (true) or exits (false) the paused state.</summary>
         public event Action<bool> OnPauseStateChanged;
+
+        /// <summary>Raised whenever the additive LevelsScene overlay opens (true) or closes (false).</summary>
+        public event Action<bool> OnLevelsOverlayStateChanged;
 
         /// <summary>Raised before a single-scene transition begins, passing the target scene name.</summary>
         public event Action<string> OnSceneLoadStarted;
@@ -79,14 +87,29 @@ namespace DreamsOfBlood.Core
 
         private void Update()
         {
-            if (!allowEscapeToggle || IsTransitioning || _isPauseOperationInProgress)
+            if (IsTransitioning || _isPauseOperationInProgress || _isLevelsOperationInProgress)
             {
                 return;
             }
 
-            if (WasPauseKeyPressedThisFrame() && (IsPaused || IsActiveScenePausable()))
+            if (allowEscapeToggle && WasPauseKeyPressedThisFrame())
             {
-                TogglePause();
+                if (IsLevelsOverlayOpen)
+                {
+                    CloseLevelsOverlay();
+                    return;
+                }
+
+                if (IsPaused || IsActiveScenePausable())
+                {
+                    TogglePause();
+                    return;
+                }
+            }
+
+            if (allowLevelsOverlayKey && WasLevelsKeyPressedThisFrame() && !IsPaused && (IsLevelsOverlayOpen || IsActiveScenePausable()))
+            {
+                ToggleLevelsOverlay();
             }
         }
 
@@ -94,7 +117,7 @@ namespace DreamsOfBlood.Core
         {
             if (Instance == this)
             {
-                if (IsPaused)
+                if (IsPaused || IsLevelsOverlayOpen)
                 {
                     Time.timeScale = 1f;
                 }
@@ -209,7 +232,7 @@ namespace DreamsOfBlood.Core
         /// <summary>Loads PauseScene additively over the current scene and pauses Time.timeScale.</summary>
         public void PauseGame()
         {
-            if (IsPaused || _isPauseOperationInProgress || IsTransitioning)
+            if (IsPaused || IsLevelsOverlayOpen || _isPauseOperationInProgress || _isLevelsOperationInProgress || IsTransitioning)
             {
                 return;
             }
@@ -231,6 +254,46 @@ namespace DreamsOfBlood.Core
             }
 
             StartCoroutine(ResumeCoroutine());
+        }
+
+        /// <summary>Toggles additive LevelsScene location overlay.</summary>
+        public void ToggleLevelsOverlay()
+        {
+            if (IsLevelsOverlayOpen || IsLevelsSceneLoaded())
+            {
+                CloseLevelsOverlay();
+            }
+            else
+            {
+                OpenLevelsOverlay();
+            }
+        }
+
+        /// <summary>Loads LevelsScene additively over MainScene for in-place teleportation.</summary>
+        public void OpenLevelsOverlay()
+        {
+            if (IsLevelsOverlayOpen || IsLevelsSceneLoaded() || IsPaused || _isLevelsOperationInProgress || _isPauseOperationInProgress || IsTransitioning)
+            {
+                return;
+            }
+
+            if (!IsActiveScenePausable())
+            {
+                return;
+            }
+
+            StartCoroutine(OpenLevelsOverlayCoroutine());
+        }
+
+        /// <summary>Unloads additive LevelsScene overlay without reloading MainScene.</summary>
+        public void CloseLevelsOverlay()
+        {
+            if ((!IsLevelsOverlayOpen && !IsLevelsSceneLoaded()) || _isLevelsOperationInProgress || IsTransitioning)
+            {
+                return;
+            }
+
+            StartCoroutine(CloseLevelsOverlayCoroutine());
         }
 
         /// <summary>Exits the application (or stops Play Mode inside the Unity Editor).</summary>
@@ -260,7 +323,20 @@ namespace DreamsOfBlood.Core
                 }
             }
 
+            if (IsLevelsSceneLoaded())
+            {
+                AsyncOperation unloadLevelsOp = SceneManager.UnloadSceneAsync(LevelsSceneName);
+                if (unloadLevelsOp != null)
+                {
+                    while (!unloadLevelsOp.isDone)
+                    {
+                        yield return null;
+                    }
+                }
+            }
+
             IsPaused = false;
+            IsLevelsOverlayOpen = false;
             Time.timeScale = 1f;
 
             AsyncOperation loadOp = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
@@ -341,6 +417,70 @@ namespace DreamsOfBlood.Core
             OnPauseStateChanged?.Invoke(false);
         }
 
+        private IEnumerator OpenLevelsOverlayCoroutine()
+        {
+            _isLevelsOperationInProgress = true;
+
+            if (manageCursorOnPause)
+            {
+                _previousCursorLockMode = Cursor.lockState;
+                _previousCursorVisible = Cursor.visible;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+
+            Time.timeScale = 0f;
+
+            if (!IsLevelsSceneLoaded())
+            {
+                AsyncOperation loadOp = SceneManager.LoadSceneAsync(LevelsSceneName, LoadSceneMode.Additive);
+                if (loadOp == null)
+                {
+                    Debug.LogError($"[SceneFlowManager] Failed to load '{LevelsSceneName}' additively. Ensure it is in Build Settings.");
+                    Time.timeScale = 1f;
+                    RestoreCursorIfManaged();
+                    _isLevelsOperationInProgress = false;
+                    yield break;
+                }
+
+                while (!loadOp.isDone)
+                {
+                    yield return null;
+                }
+            }
+
+            IsLevelsOverlayOpen = true;
+            _isLevelsOperationInProgress = false;
+            OnLevelsOverlayStateChanged?.Invoke(true);
+        }
+
+        private IEnumerator CloseLevelsOverlayCoroutine()
+        {
+            _isLevelsOperationInProgress = true;
+
+            if (IsLevelsSceneLoaded())
+            {
+                AsyncOperation unloadOp = SceneManager.UnloadSceneAsync(LevelsSceneName);
+                if (unloadOp != null)
+                {
+                    while (!unloadOp.isDone)
+                    {
+                        yield return null;
+                    }
+                }
+            }
+
+            if (!IsPaused)
+            {
+                Time.timeScale = 1f;
+                RestoreCursorIfManaged();
+            }
+
+            IsLevelsOverlayOpen = false;
+            _isLevelsOperationInProgress = false;
+            OnLevelsOverlayStateChanged?.Invoke(false);
+        }
+
         private void RestoreCursorIfManaged()
         {
             if (!manageCursorOnPause)
@@ -377,10 +517,17 @@ namespace DreamsOfBlood.Core
             return pauseScene.IsValid() && pauseScene.isLoaded;
         }
 
+        private static bool IsLevelsSceneLoaded()
+        {
+            Scene levelsScene = SceneManager.GetSceneByName(LevelsSceneName);
+            return levelsScene.IsValid() && levelsScene.isLoaded && SceneManager.sceneCount > 1;
+        }
+
         private void SyncPauseStateWithLoadedScenes()
         {
             IsPaused = IsPauseSceneLoaded();
-            if (!IsPaused)
+            IsLevelsOverlayOpen = IsLevelsSceneLoaded();
+            if (!IsPaused && !IsLevelsOverlayOpen)
             {
                 Time.timeScale = 1f;
             }
@@ -392,6 +539,17 @@ namespace DreamsOfBlood.Core
             return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 #elif ENABLE_LEGACY_INPUT_MANAGER
             return Input.GetKeyDown(KeyCode.Escape);
+#else
+            return false;
+#endif
+        }
+
+        private static bool WasLevelsKeyPressedThisFrame()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.M);
 #else
             return false;
 #endif
