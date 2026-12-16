@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 721f4876d8026ddcfb58ffb1c196c8cc, type: 3}
+  m_Name: GameBalanceConfig
+  m_EditorClassIdentifier: Assembly-CSharp::DreamsOfBlood.Data.GameBalanceConfigSO
+  totalDays: 7
+  extraDaysOnWrongAccusation: 2
+  startingMoney: 30
+  dailyIncome: 30
+  trashMoneyMin: 5
+  trashMoneyMax: 15
+  startingEnergy: 8
+  maxEnergy: 10
+  actionEnergyCost: 1
+  failedCheckEnergyCost: 2
+  lowEnergySkillPenalty: 20
+  maxSuspicion: 100
+  suspicionDecayLyingLow: 10
+  suspicionInterrogationPenaltyThreshold: 50
+  suspicionInterrogationPenalty: 10
+  caughtBreakInSuspicionGain: 25
+  searchTrashFailSuspicionGain: 15
+  sneakFailSuspicionGain: 10
+  maxKillerAggro: 100
+  killerAggroDecayPerDayAway: 5
+  sneakFailAggroGain: 10
+  floor2InvestigateAggroGain: 5
+  wrongAccusationAggroGain: 30
+  minTrust: -5
+  maxTrust: 5
+  caughtBreakInTrustLoss: 2
+  failedCheckTrustLoss: 1
+  friendlyChatTrustGain: 1
+  resident3LookoutTrustThreshold: 3
+  resident3LookoutSneakBonus: 10
+  skillBaseChance: 40
+  skillPerLevelBonus: 10
+  skillMinChance: 5
+  skillMaxChance: 95
+  maxSkillLevel: 5
+  usesPerLevelUp: 03000000060000000a0000000f000000i
+  copBribeCost: 20
+  tenantBribeCost: 10
+  defaultBribeDifficulty: 10
+  minCluesForTheory: 2
+  minCluesForStrongTheory: 3
+  maxWrongAccusationsBeforeLoss: 2
+  confrontationMinEnergy: 3
+  confrontationMaxAggro: 70
+  guaranteedDreamNights: 020000000400000006000000i
+  randomDreamChance: 0.3
+  crouchNoiseReduction: 1

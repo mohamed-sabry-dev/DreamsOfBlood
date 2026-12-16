@@ -11,6 +11,12 @@ namespace DreamsOfBlood.World
 
         public string InteractionPrompt => prompt;
 
+        public void Configure(ZoneId target, string interactionPrompt)
+        {
+            targetZone = target;
+            prompt = interactionPrompt;
+        }
+
         public bool CanInteract(GameObject interactor) => interactor != null;
 
         public void Interact(GameObject interactor)

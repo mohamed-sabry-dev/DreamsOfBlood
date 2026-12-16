@@ -21,6 +21,13 @@ namespace DreamsOfBlood.Investigation
         public ClueSource SourceApartment => sourceApartment;
         public bool IsCollected { get; private set; }
 
+        public void Configure(string id, string title, ClueSource source)
+        {
+            clueId = id;
+            clueTitle = title;
+            sourceApartment = source;
+        }
+
         public string InteractionPrompt => $"Inspect {clueTitle}";
 
         public bool CanInteract(GameObject interactor) => !IsCollected;

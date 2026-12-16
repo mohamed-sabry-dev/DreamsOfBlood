@@ -1,4 +1,5 @@
 using System;
+using DreamsOfBlood.Core;
 using UnityEngine;
 
 namespace DreamsOfBlood.World
@@ -29,6 +30,12 @@ namespace DreamsOfBlood.World
         public static void SetPendingZone(ZoneId zone)
         {
             PendingZone = zone;
+        }
+
+        public void ConfigureAnchors(Transform player, ZoneAnchor[] newAnchors)
+        {
+            playerRoot = player;
+            anchors = newAnchors ?? Array.Empty<ZoneAnchor>();
         }
 
         private void Awake()
@@ -81,6 +88,7 @@ namespace DreamsOfBlood.World
             }
 
             TeleportTransform(target, anchor.position, anchor.rotation);
+            GameStateManager.Instance?.SetCurrentZone(zone);
             return true;
         }
 

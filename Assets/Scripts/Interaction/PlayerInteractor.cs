@@ -1,4 +1,5 @@
 using DreamsOfBlood.Core;
+using DreamsOfBlood.UI;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -26,7 +27,7 @@ namespace DreamsOfBlood.Interaction
         private void Update()
         {
             SceneFlowManager flow = SceneFlowManager.Instance;
-            if (Time.timeScale <= 0f || (flow != null && (flow.IsPaused || flow.IsLevelsOverlayOpen)))
+            if (Time.timeScale <= 0f || GameHUDController.HasModalOpen || (flow != null && (flow.IsPaused || flow.IsLevelsOverlayOpen)))
             {
                 CurrentTarget = null;
                 return;

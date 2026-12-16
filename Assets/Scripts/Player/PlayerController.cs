@@ -1,4 +1,5 @@
 using DreamsOfBlood.Core;
+using DreamsOfBlood.UI;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -12,7 +13,10 @@ namespace DreamsOfBlood.Player
         [Header("Movement")]
         [SerializeField] private float walkSpeed = 4.5f;
         [SerializeField] private float sprintSpeed = 7.5f;
+        [SerializeField] private float crouchSpeed = 2.4f;
         [SerializeField] private float gravity = -18f;
+        [SerializeField] private float standHeight = 1.8f;
+        [SerializeField] private float crouchHeight = 1.0f;
 
         [Header("Look")]
         [SerializeField] private Transform cameraPivot;
@@ -24,10 +28,13 @@ namespace DreamsOfBlood.Player
         private CharacterController _controller;
         private float _verticalVelocity;
         private float _pitch;
+        private float _standPivotY;
+        private bool _isCrouching;
 
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
+            standHeight = _controller.height;
             if (cameraPivot == null)
             {
                 Camera cam = GetComponentInChildren<Camera>();
@@ -35,6 +42,10 @@ namespace DreamsOfBlood.Player
                 {
                     cameraPivot = cam.transform;
                 }
+            }
+            if (cameraPivot != null)
+            {
+                _standPivotY = cameraPivot.localPosition.y;
             }
         }
 
@@ -50,13 +61,34 @@ namespace DreamsOfBlood.Player
         private void Update()
         {
             SceneFlowManager flow = SceneFlowManager.Instance;
-            if (Time.timeScale <= 0f || (flow != null && (flow.IsPaused || flow.IsLevelsOverlayOpen)))
+            if (Time.timeScale <= 0f || GameHUDController.HasModalOpen || (flow != null && (flow.IsPaused || flow.IsLevelsOverlayOpen)))
             {
                 return;
             }
 
+            HandleCrouch();
             HandleLook();
             HandleMove();
+        }
+
+        private void HandleCrouch()
+        {
+            if (WasCrouchPressed())
+            {
+                _isCrouching = !_isCrouching;
+                _controller.height = _isCrouching ? crouchHeight : standHeight;
+                if (cameraPivot != null)
+                {
+                    Vector3 pos = cameraPivot.localPosition;
+                    pos.y = _isCrouching ? _standPivotY * 0.55f : _standPivotY;
+                    cameraPivot.localPosition = pos;
+                }
+
+                if (GameStateManager.Instance != null)
+                {
+                    GameStateManager.Instance.IsCrouching = _isCrouching;
+                }
+            }
         }
 
         private void HandleLook()
@@ -84,7 +116,7 @@ namespace DreamsOfBlood.Player
                 move.Normalize();
             }
 
-            float speed = IsSprintHeld() ? sprintSpeed : walkSpeed;
+            float speed = _isCrouching ? crouchSpeed : (IsSprintHeld() ? sprintSpeed : walkSpeed);
 
             if (_controller.isGrounded && _verticalVelocity < 0f)
             {
@@ -128,6 +160,17 @@ namespace DreamsOfBlood.Player
             return Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
 #elif ENABLE_LEGACY_INPUT_MANAGER
             return Input.GetKey(KeyCode.LeftShift);
+#else
+            return false;
+#endif
+        }
+
+        private static bool WasCrouchPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && (Keyboard.current.cKey.wasPressedThisFrame || Keyboard.current.leftCtrlKey.wasPressedThisFrame);
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.LeftControl);
 #else
             return false;
 #endif

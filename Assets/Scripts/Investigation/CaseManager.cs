@@ -62,7 +62,21 @@ namespace DreamsOfBlood.Investigation
                 KillerCluesFound++;
             }
 
+            GameStateManager.Instance?.AddClue(clue.ClueId);
             OnClueCollected?.Invoke(clue);
+            return true;
+        }
+
+        public bool CollectClueById(string clueId)
+        {
+            if (string.IsNullOrWhiteSpace(clueId) || !_collectedSet.Add(clueId))
+            {
+                return false;
+            }
+
+            collectedClueIds.Add(clueId);
+            GameStateManager.Instance?.AddClue(clueId);
+            OnClueCollected?.Invoke(null);
             return true;
         }
 

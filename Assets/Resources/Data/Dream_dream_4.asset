@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8b912b4f7dd3143b8b172ee753fe302, type: 3}
+  m_Name: Dream_dream_4
+  m_EditorClassIdentifier: Assembly-CSharp::DreamsOfBlood.Data.DreamDefinitionSO
+  dreamId: dream_4
+  title: Doubt
+  surrealText: "An envelope of cash burns in a trash bin\u2014was it a bribe, or a distraction?"
+  hintedClueId: clue_cash_envelope
+  minCluesRequired: 1
+  supportsSuspectId: officer
+  castsDoubt: 1

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae7fb7e0b7f713898a7b36fdedc45943, type: 3}
+  m_Name: Tenant_clerk
+  m_EditorClassIdentifier: Assembly-CSharp::DreamsOfBlood.Data.TenantDefinitionSO
+  tenantId: clerk
+  roleTitle: Clerk
+  description: 
+  homeZone: 0
+  alertness: 2
+  interrogationDifficulty: 10
+  isPolice: 0
+  isKiller: 0
+  isSuspect: 0
+  initialTrust: 0
+  greetingLine: '"Need tools or food? Cash only."'
+  friendlyChatLine: '"I see everyone coming and going from the lobby."'
+  detectiveSuccessLine: '"Resident 2 bought heavy wire here two days ago."'
+  detectiveFailLine: '"I''m just a clerk, stop bothering me."'
+  bribeSuccessLine: '"Okay, Resident 2 was acting jittery near the chute last night."'
+  secretRevealLine: 
+  grantedClueId: clue_wire_receipt
+  secretClueId: 

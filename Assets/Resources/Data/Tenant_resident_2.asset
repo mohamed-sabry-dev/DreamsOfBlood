@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae7fb7e0b7f713898a7b36fdedc45943, type: 3}
+  m_Name: Tenant_resident_2
+  m_EditorClassIdentifier: Assembly-CSharp::DreamsOfBlood.Data.TenantDefinitionSO
+  tenantId: resident_2
+  roleTitle: Resident 2
+  description: 
+  homeZone: 2
+  alertness: 1
+  interrogationDifficulty: 30
+  isPolice: 0
+  isKiller: 1
+  isSuspect: 1
+  initialTrust: 0
+  greetingLine: '"What do you want? Stay off Floor 2."'
+  friendlyChatLine: '"I keep to myself. Mind your own business."'
+  detectiveSuccessLine: "\"Fine\u2014I do maintenance on the building locks. Doesn't prove anything.\""
+  detectiveFailLine: '"You''re no detective. Get out before I call the cops."'
+  bribeSuccessLine: '"Keep your cash. Just leave me alone."'
+  secretRevealLine: 
+  grantedClueId: clue_shift_log
+  secretClueId: 

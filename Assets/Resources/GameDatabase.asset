@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 364b1cc8e3f3f60f1b88c571f47c738b, type: 3}
+  m_Name: GameDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::DreamsOfBlood.Data.GameDatabaseSO
+  balanceConfig: {fileID: 11400000, guid: 44379d4a968d8a66f88e0e3c74a4a154, type: 2}
+  skills:
+  - {fileID: 11400000, guid: 78c9c837ce4eb3c98a048f6ff7359dba, type: 2}
+  - {fileID: 11400000, guid: 8776996c5265d337fa7220c7524eb766, type: 2}
+  - {fileID: 11400000, guid: e76e7b9e87f529fefaf87db9c2a6a069, type: 2}
+  - {fileID: 11400000, guid: 1b21315d3b55e0de8bc3df23fe5e4aba, type: 2}
+  - {fileID: 11400000, guid: b543dd4be75b69226b857a1116df4305, type: 2}
+  - {fileID: 11400000, guid: 6fe989ef6aa2cad4391c18e944203540, type: 2}
+  items:
+  - {fileID: 11400000, guid: 4a40ec76985d5eebe9f9d5755c2adf64, type: 2}
+  - {fileID: 11400000, guid: 8e8c92fba279ed22d8c20b4c2924f9c9, type: 2}
+  - {fileID: 11400000, guid: 2d11e9cd0dce362b0b4c0ab772d3ebc5, type: 2}
+  - {fileID: 11400000, guid: d8cea81f349272c0f8e76e4f50f20779, type: 2}
+  - {fileID: 11400000, guid: 5a95340301406a09ab679b0908aadbb9, type: 2}
+  tenants:
+  - {fileID: 11400000, guid: 08848ef546ee29d5ab14d81d877600bf, type: 2}
+  - {fileID: 11400000, guid: 6610902961a353e10b0707480eb4aa45, type: 2}
+  - {fileID: 11400000, guid: 7c9ead6fdcda25b6096a8e08a3e7eb56, type: 2}
+  - {fileID: 11400000, guid: 707c6cd1ab3a516a3aa31cbb98676f2e, type: 2}
+  clues:
+  - {fileID: 11400000, guid: 1cf37abdce13e63f88ac340195d4bc8d, type: 2}
+  - {fileID: 11400000, guid: 718e0fae1e82670f5b7ce0fd5b7a875e, type: 2}
+  - {fileID: 11400000, guid: caa474c10b178a9c183b352f33e95fc8, type: 2}
+  - {fileID: 11400000, guid: a2496dd98ee990963b957fa6f51a4fdc, type: 2}
+  - {fileID: 11400000, guid: b5212c35240b5444f92f667cade6528e, type: 2}
+  - {fileID: 11400000, guid: d00a0e3cb77dd0400b250f12b9ed9b3b, type: 2}
+  - {fileID: 11400000, guid: 60b241d3a7e7d93d18dd30e27ae54004, type: 2}
+  - {fileID: 11400000, guid: 1e041e7faac9e1eee816fa42bb6dd934, type: 2}
+  - {fileID: 11400000, guid: eaaedc182e5f2bbb88106e95b036a240, type: 2}
+  dreams:
+  - {fileID: 11400000, guid: 84cd32aa6937d6a4c8f1f09785a99486, type: 2}
+  - {fileID: 11400000, guid: 759c7d1e4ea6016289c02901ef100f65, type: 2}
+  - {fileID: 11400000, guid: dc5b2218bd649fa48a57ec077ee59e93, type: 2}
+  - {fileID: 11400000, guid: 87f131e8b292b2507bf13cb11c7732f2, type: 2}
