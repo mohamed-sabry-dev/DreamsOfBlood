@@ -82,6 +82,7 @@ namespace DreamsOfBlood.UI
 
         public void OnPlayClicked()
         {
+            GameStateManager.Instance?.InitializeNewGame();
             SelectLocation(ZoneId.Mall);
             EnsureSceneFlowManager().LoadMainScene();
         }
@@ -151,6 +152,7 @@ namespace DreamsOfBlood.UI
 
         public void OnRetryClicked()
         {
+            GameStateManager.Instance?.InitializeNewGame();
             EnsureSceneFlowManager().LoadMainScene();
         }
 

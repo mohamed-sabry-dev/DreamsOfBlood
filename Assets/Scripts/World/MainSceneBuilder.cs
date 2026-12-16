@@ -22,7 +22,7 @@ namespace DreamsOfBlood.World
 
         public static void EnsureBuiltAtRuntime()
         {
-            if (GameObject.Find("SW_Ramp_F0_to_F1") != null)
+            if (GameObject.Find("Block9C_OverhaulV3") != null)
             {
                 return;
             }
@@ -38,34 +38,38 @@ namespace DreamsOfBlood.World
 
         public static GameObject BuildBuilding()
         {
-            Material wallMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.30f, 0.31f, 0.32f), 0.08f, true), 0f, 0.25f);
-            Material corrWallMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.26f, 0.27f, 0.25f), 0.06f, false), 0f, 0.25f);
-            Material corrFloorMat = CreateRuntimeMaterial(GenerateTileTex(new Color(0.20f, 0.20f, 0.22f), new Color(0.14f, 0.14f, 0.16f), 6), 0f, 0.30f);
-            Material runnerMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.28f, 0.12f, 0.12f), 0.05f, false), 0f, 0.15f);
+            Material wallMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.29f, 0.30f, 0.31f), 0.08f, true), 0f, 0.22f);
+            Material corrWallMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.24f, 0.25f, 0.23f), 0.06f, false), 0f, 0.25f);
+            Material trimMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.14f, 0.14f, 0.15f), 0.03f, false), 0.2f, 0.35f);
+            Material corrFloorMat = CreateRuntimeMaterial(GenerateTileTex(new Color(0.19f, 0.19f, 0.21f), new Color(0.13f, 0.13f, 0.15f), 6), 0f, 0.32f);
+            Material runnerMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.28f, 0.10f, 0.10f), 0.05f, false), 0f, 0.15f);
             Material woodMat = CreateRuntimeMaterial(GenerateWoodTex(new Color(0.30f, 0.19f, 0.12f), new Color(0.18f, 0.11f, 0.07f)), 0f, 0.30f);
-            Material metalMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.25f, 0.26f, 0.28f), 0.10f, false), 0.65f, 0.35f);
-            Material policeFloorMat = CreateRuntimeMaterial(GenerateTileTex(new Color(0.23f, 0.27f, 0.33f), new Color(0.16f, 0.19f, 0.24f), 6), 0f, 0.35f);
-            Material mallFloorMat = CreateRuntimeMaterial(GenerateTileTex(new Color(0.36f, 0.35f, 0.30f), new Color(0.26f, 0.25f, 0.21f), 8), 0f, 0.35f);
-            Material carpetMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.25f, 0.19f, 0.18f), 0.06f, false), 0f, 0.15f);
+            Material metalMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.24f, 0.25f, 0.27f), 0.10f, false), 0.65f, 0.35f);
+            Material policeFloorMat = CreateRuntimeMaterial(GenerateTileTex(new Color(0.22f, 0.26f, 0.32f), new Color(0.15f, 0.18f, 0.23f), 6), 0f, 0.35f);
+            Material mallFloorMat = CreateRuntimeMaterial(GenerateTileTex(new Color(0.35f, 0.34f, 0.29f), new Color(0.25f, 0.24f, 0.20f), 8), 0f, 0.35f);
+            Material carpetMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.24f, 0.18f, 0.17f), 0.06f, false), 0f, 0.15f);
             Material glassMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.05f, 0.08f, 0.12f), 0.03f, false), 0.1f, 0.85f);
-            Material asphaltMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.09f, 0.09f, 0.10f), 0.04f, false), 0f, 0.20f);
+            Material asphaltMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.08f, 0.08f, 0.09f), 0.04f, false), 0f, 0.20f);
+            Material bloodMat = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.32f, 0.02f, 0.02f), 0.04f, false), 0.1f, 0.75f);
             Material stripMat = CreateEmissiveMaterial(new Color(0.85f, 0.90f, 0.82f));
+            Material tapeMat = CreateEmissiveMaterial(new Color(0.85f, 0.68f, 0.08f));
 
             GameObject root = new GameObject(BuildingRootName);
+            new GameObject("Block9C_OverhaulV3").transform.SetParent(root.transform);
             DeactivateLegacyGeometry(root);
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.12f, 0.13f, 0.16f);
             RenderSettings.fog = true;
             RenderSettings.fogColor = new Color(0.04f, 0.05f, 0.06f);
-            RenderSettings.fogDensity = 0.025f;
+            RenderSettings.fogDensity = 0.024f;
 
             BuildExteriorStreet(root.transform, asphaltMat, metalMat);
             BuildStairwell(root.transform, wallMat, metalMat, stripMat);
-            BuildFloor0(root.transform, wallMat, corrWallMat, corrFloorMat, policeFloorMat, mallFloorMat, woodMat, metalMat, stripMat);
-            BuildFloor1(root.transform, wallMat, corrWallMat, corrFloorMat, runnerMat, carpetMat, woodMat, metalMat, glassMat, stripMat);
-            BuildFloor2(root.transform, wallMat, corrWallMat, corrFloorMat, runnerMat, carpetMat, woodMat, metalMat, stripMat);
-            BuildFloor3(root.transform, wallMat, corrWallMat, corrFloorMat, runnerMat, carpetMat, woodMat, metalMat, glassMat, stripMat);
+            BuildFloor0(root.transform, wallMat, corrWallMat, trimMat, corrFloorMat, policeFloorMat, mallFloorMat, woodMat, metalMat, stripMat);
+            BuildFloor1(root.transform, wallMat, corrWallMat, trimMat, corrFloorMat, runnerMat, carpetMat, woodMat, metalMat, glassMat, stripMat, tapeMat, bloodMat);
+            BuildFloor2(root.transform, wallMat, corrWallMat, trimMat, corrFloorMat, runnerMat, carpetMat, woodMat, metalMat, stripMat);
+            BuildFloor3(root.transform, wallMat, corrWallMat, trimMat, corrFloorMat, runnerMat, carpetMat, woodMat, metalMat, glassMat, stripMat);
 
             WirePlayerAndZones(root.transform);
             return root;
@@ -76,7 +80,7 @@ namespace DreamsOfBlood.World
             Transform ext = new GameObject("Exterior_Street").transform;
             ext.SetParent(parent);
 
-            CreateBox("Street_Ground", ext, new Vector3(0f, -0.25f, -16f), new Vector3(50f, 0.2f, 20f), asphalt);
+            CreateBox("Street_Ground", ext, new Vector3(0f, -0.25f, -16f), new Vector3(52f, 0.2f, 22f), asphalt);
             CreateBox("StreetLamp_1", ext, new Vector3(-8f, 3.0f, -12f), new Vector3(0.2f, 6.0f, 0.2f), metal);
             CreateRoomLight("StreetLamp_Light1", ext, new Vector3(-8f, 5.5f, -11.5f), new Color(0.95f, 0.72f, 0.40f), 18f, 15f);
             CreateBox("StreetLamp_2", ext, new Vector3(8f, 3.0f, -12f), new Vector3(0.2f, 6.0f, 0.2f), metal);
@@ -104,6 +108,10 @@ namespace DreamsOfBlood.World
                 GameObject ramp = CreateBox($"SW_Ramp_F{f}_to_F{f + 1}", sw, new Vector3(-16.7f, y0 + 1.9f, -1.25f), new Vector3(1.8f, 0.22f, 6.85f), metal);
                 ramp.transform.rotation = Quaternion.Euler(36.03f, 0f, 0f);
 
+                // Guardrail along inner edge of ramp
+                GameObject rail = CreateBox($"SW_Rail_{f}", sw, new Vector3(-15.82f, y0 + 2.85f, -1.25f), new Vector3(0.06f, 0.08f, 6.85f), metal);
+                rail.transform.rotation = Quaternion.Euler(36.03f, 0f, 0f);
+
                 CreateBox($"SW_LandingTop_F{f + 1}", sw, new Vector3(-16.0f, y1 - 0.1f, -5.25f), new Vector3(4.0f, 0.2f, 2.5f), metal);
                 CreateBox($"SW_WalkwayEast_F{f + 1}", sw, new Vector3(-14.8f, y1 - 0.1f, 1.25f), new Vector3(1.6f, 0.2f, 10.5f), metal);
                 CreateBox($"SW_LandingNorth_F{f + 1}", sw, new Vector3(-16.8f, y1 - 0.1f, 4.0f), new Vector3(2.4f, 0.2f, 5.0f), metal);
@@ -113,7 +121,7 @@ namespace DreamsOfBlood.World
             }
         }
 
-        private static void BuildCorridorShell(Transform parent, string tag, float y, Material wall, Material corrFloor, Material runner, Material strip, Color lightColor, float lightIntensity)
+        private static void BuildCorridorShell(Transform parent, string tag, float y, Material wall, Material trim, Material corrFloor, Material runner, Material strip, Color lightColor, float lightIntensity)
         {
             float len = CorridorMaxX - CorridorMinX;
             float midX = (CorridorMinX + CorridorMaxX) * 0.5f;
@@ -121,84 +129,111 @@ namespace DreamsOfBlood.World
             CreateBox($"{tag}_CorrFloor", parent, new Vector3(midX, y - 0.1f, 0f), new Vector3(len, 0.2f, CorridorHalfZ * 2f), corrFloor);
             if (runner != null)
             {
-                CreateBox($"{tag}_Runner", parent, new Vector3(midX, y + 0.01f, 0f), new Vector3(len - 1f, 0.02f, 1.4f), runner);
+                GameObject r = CreateBox($"{tag}_Runner", parent, new Vector3(midX, y + 0.01f, 0f), new Vector3(len - 1f, 0.02f, 1.4f), runner);
+                Object.Destroy(r.GetComponent<Collider>());
             }
 
             CreateBox($"{tag}_EastEndWall", parent, new Vector3(CorridorMaxX, y + 2f, 0f), new Vector3(0.25f, FloorHeight, 13.2f), wall);
 
+            // Ceiling beams every 4m for brutalist depth
+            for (float bx = -12f; bx <= 16f; bx += 4f)
+            {
+                CreateBox($"{tag}_Beam_{bx}", parent, new Vector3(bx, y + 3.82f, 0f), new Vector3(0.28f, 0.24f, CorridorHalfZ * 2f), trim);
+            }
+
             for (float lx = -10f; lx <= 14f; lx += 8f)
             {
-                CreateBox($"{tag}_Strip_{lx}", parent, new Vector3(lx, y + 3.78f, 0f), new Vector3(1.6f, 0.06f, 0.35f), strip);
-                CreateRoomLight($"{tag}_CorrLight_{lx}", parent, new Vector3(lx, y + 3.4f, 0f), lightColor, 11f, lightIntensity);
+                CreateBox($"{tag}_Strip_{lx}", parent, new Vector3(lx, y + 3.74f, 0f), new Vector3(1.6f, 0.06f, 0.35f), strip);
+                CreateRoomLight($"{tag}_CorrLight_{lx}", parent, new Vector3(lx, y + 3.35f, 0f), lightColor, 11f, lightIntensity);
             }
         }
 
-        private static void BuildFloor0(Transform parent, Material wall, Material corrWall, Material corrFloor, Material policeFloor, Material mallFloor, Material wood, Material metal, Material strip)
+        private static void BuildFloor0(Transform parent, Material wall, Material corrWall, Material trim, Material corrFloor, Material policeFloor, Material mallFloor, Material wood, Material metal, Material strip)
         {
             Transform f0 = new GameObject("Floor0_Lobby_Police_Mall").transform;
             f0.SetParent(parent);
             float y = 0f;
 
-            BuildCorridorShell(f0, "F0", y, wall, corrFloor, null, strip, new Color(0.82f, 0.86f, 0.90f), 10f);
-            CreateCorridorWallWithDoor("F0_NorthWall", f0, y, CorridorHalfZ, -8f, corrWall);
-            CreateCorridorWallWithDoor("F0_SouthWall", f0, y, -CorridorHalfZ, 6f, corrWall);
+            BuildCorridorShell(f0, "F0", y, wall, trim, corrFloor, null, strip, new Color(0.82f, 0.86f, 0.90f), 10f);
+            CreateCorridorWallWithDoor("F0_NorthWall", f0, y, CorridorHalfZ, -8f, corrWall, trim);
+            CreateSign("Sign_Police", f0, new Vector3(-8f, y + 2.65f, CorridorHalfZ - 0.16f), "POLICE STATION", 0f);
+            CreateCorridorWallWithDoor("F0_SouthWall", f0, y, -CorridorHalfZ, 6f, corrWall, trim);
+            CreateSign("Sign_Mall", f0, new Vector3(6f, y + 2.65f, -CorridorHalfZ + 0.16f), "CORNER MALL", 180f);
 
             CreateRoomBox("PoliceStation", f0, -14f, 2f, y, CorridorHalfZ, CorridorHalfZ + WingDepth, wall, policeFloor, false);
             CreateBox("Police_Desk", f0, new Vector3(-8f, y + 0.5f, 4.3f), new Vector3(3.6f, 1.0f, 1.0f), wood);
-            CreateNPC("NPC_Officer", f0, new Vector3(-8f, y + 1.0f, 5.4f), "officer", "Officer", new Color(0.15f, 0.25f, 0.48f));
+            CreateBox("Police_FilingCab", f0, new Vector3(-12.5f, y + 0.9f, 5.6f), new Vector3(1.2f, 1.8f, 0.8f), metal);
+            CreateNPC("NPC_Officer", f0, new Vector3(-8f, y + 1.0f, 5.4f), "officer", "Officer", new Color(0.14f, 0.24f, 0.48f));
             CreateContainer("PoliceTrashBins", f0, new Vector3(-1.5f, y + 0.5f, 5.6f), new Vector3(1.4f, 1.0f, 0.9f), metal, "Police Trash Bins", true, 10, "clue_cash_envelope");
             CreateRoomLight("Light_Police", f0, new Vector3(-6f, y + 3.4f, 4.0f), new Color(0.65f, 0.80f, 1.0f), 14f, 12f);
 
             CreateRoomBox("CornerMall", f0, 0f, 18f, y, -CorridorHalfZ - WingDepth, -CorridorHalfZ, wall, mallFloor, false);
             GameObject counter = CreateBox("MallCounter", f0, new Vector3(6f, y + 0.5f, -4.2f), new Vector3(3.6f, 1.0f, 1.0f), wood);
             counter.AddComponent<MallShopInteractable>();
-            CreateNPC("NPC_Clerk", f0, new Vector3(6f, y + 1.0f, -5.3f), "clerk", "Clerk", new Color(0.25f, 0.42f, 0.28f));
+            CreateBox("Mall_Register", f0, new Vector3(6.8f, y + 1.15f, -4.2f), new Vector3(0.45f, 0.3f, 0.4f), metal);
+            CreateNPC("NPC_Clerk", f0, new Vector3(6f, y + 1.0f, -5.3f), "clerk", "Clerk", new Color(0.24f, 0.42f, 0.28f));
             CreateBox("MallShelf_A", f0, new Vector3(12f, y + 1.1f, -4.0f), new Vector3(0.8f, 2.2f, 3.2f), metal);
             CreateBox("MallShelf_B", f0, new Vector3(15f, y + 1.1f, -4.0f), new Vector3(0.8f, 2.2f, 3.2f), metal);
             CreateRoomLight("Light_Mall", f0, new Vector3(9f, y + 3.4f, -4.0f), new Color(0.95f, 0.92f, 0.70f), 14f, 12f);
 
             CreateElevatorButton("Elevator_F0", f0, new Vector3(-13.8f, y + 1.3f, 1.3f), metal, ZoneId.VictimApartment, "Elevator: Go to Floor 1");
+            CreateSign("Sign_Floor0", f0, new Vector3(-13.8f, y + 2.4f, 0f), "FLOOR 0\nLOBBY", -90f);
         }
 
-        private static void BuildFloor1(Transform parent, Material wall, Material corrWall, Material corrFloor, Material runner, Material carpet, Material wood, Material metal, Material glass, Material strip)
+        private static void BuildFloor1(Transform parent, Material wall, Material corrWall, Material trim, Material corrFloor, Material runner, Material carpet, Material wood, Material metal, Material glass, Material strip, Material tapeMat, Material bloodMat)
         {
             Transform f1 = new GameObject("Floor1_PlayerAndVictim").transform;
             f1.SetParent(parent);
             float y = 4f;
 
-            BuildCorridorShell(f1, "F1", y, wall, corrFloor, runner, strip, new Color(0.85f, 0.78f, 0.62f), 8f);
-            CreateCorridorWallWithDoor("F1_SouthWall", f1, y, -CorridorHalfZ, -7f, corrWall);
-            CreateCorridorWallWithDoor("F1_NorthWall", f1, y, CorridorHalfZ, 8f, corrWall);
+            BuildCorridorShell(f1, "F1", y, wall, trim, corrFloor, runner, strip, new Color(0.85f, 0.78f, 0.62f), 8f);
+            CreateCorridorWallWithDoor("F1_SouthWall", f1, y, -CorridorHalfZ, -7f, corrWall, trim);
+            CreateSign("Sign_Flat1A", f1, new Vector3(-7f, y + 2.65f, -CorridorHalfZ + 0.16f), "FLAT 1A", 180f);
+            CreateCorridorWallWithDoor("F1_NorthWall", f1, y, CorridorHalfZ, 8f, corrWall, trim);
+            CreateSign("Sign_Flat1B", f1, new Vector3(8f, y + 2.65f, CorridorHalfZ - 0.16f), "FLAT 1B", 0f);
 
+            // Flat 1A (Player's Flat)
             CreateRoomBox("Flat1A", f1, -12f, -2f, y, -CorridorHalfZ - WingDepth, -CorridorHalfZ, wall, carpet, true);
             CreateLockedDoor("Door_Flat1A", f1, new Vector3(-7f, y + 1.15f, -CorridorHalfZ), wood, "door_flat1a", "Flat 1A (Your Flat)", "player", 0, 0, false);
             GameObject bed = CreateBox("Bed_Flat1A", f1, new Vector3(-10.5f, y + 0.35f, -5.0f), new Vector3(1.5f, 0.7f, 2.2f), wood);
             bed.AddComponent<BedInteractable>();
+            CreateBox("Bed_Pillow_1A", f1, new Vector3(-10.5f, y + 0.76f, -5.7f), new Vector3(1.0f, 0.14f, 0.5f), strip);
             GameObject board = CreateBox("CaseBoard_Flat1A", f1, new Vector3(-4.2f, y + 1.5f, -1.7f), new Vector3(1.8f, 1.1f, 0.15f), wood);
             board.AddComponent<CaseBoardInteractable>();
+            CreateBox("Board_Card1", f1, new Vector3(-4.6f, y + 1.65f, -1.80f), new Vector3(0.32f, 0.24f, 0.03f), strip);
+            CreateBox("Board_Card2", f1, new Vector3(-4.1f, y + 1.40f, -1.80f), new Vector3(0.32f, 0.24f, 0.03f), strip);
+            CreateBox("Board_Card3", f1, new Vector3(-3.7f, y + 1.68f, -1.80f), new Vector3(0.32f, 0.24f, 0.03f), runner);
             CreateBox("Desk_Flat1A", f1, new Vector3(-4.2f, y + 0.45f, -5.6f), new Vector3(1.8f, 0.9f, 0.9f), wood);
             CreateBox("Window_Flat1A", f1, new Vector3(-7.0f, y + 1.7f, -6.35f), new Vector3(2.4f, 1.4f, 0.1f), glass);
             CreateRoomLight("Light_Flat1A", f1, new Vector3(-7.0f, y + 3.4f, -4.0f), new Color(0.90f, 0.78f, 0.60f), 11f, 10f);
 
+            // Flat 1B (Victim's Crime Scene)
             CreateRoomBox("Flat1B", f1, 4f, 14f, y, CorridorHalfZ, CorridorHalfZ + WingDepth, wall, carpet, false);
             CreateLockedDoor("Door_Flat1B", f1, new Vector3(8f, y + 1.15f, CorridorHalfZ), wood, "door_flat1b", "Victim's Flat (1B)", "victim", 10, 3, true);
+            GameObject tape = CreateBox("PoliceTape_1B", f1, new Vector3(8f, y + 2.05f, CorridorHalfZ - 0.14f), new Vector3(2.0f, 0.12f, 0.04f), tapeMat);
+            Object.Destroy(tape.GetComponent<Collider>());
+            GameObject blood = CreateBox("BloodPool_1B", f1, new Vector3(9.2f, y + 0.01f, 3.8f), new Vector3(1.8f, 0.02f, 1.5f), bloodMat);
+            Object.Destroy(blood.GetComponent<Collider>());
             CreateClueObj("Clue_LockCylinder", f1, new Vector3(8.5f, y + 0.9f, 2.3f), metal, "clue_lock_cylinder", "Scratched Lock Cylinder", ClueSource.VictimApartment);
             CreateContainer("Drawer_Flat1B", f1, new Vector3(12.5f, y + 0.5f, 5.5f), new Vector3(1.4f, 1.0f, 0.8f), wood, "Victim's Desk Drawer", false, 10, "clue_debt_note");
             CreateBox("Bed_Flat1B", f1, new Vector3(5.5f, y + 0.35f, 5.0f), new Vector3(1.5f, 0.7f, 2.2f), wood);
             CreateRoomLight("Light_Flat1B", f1, new Vector3(9f, y + 3.4f, 4.0f), new Color(0.58f, 0.75f, 0.88f), 11f, 10f);
 
             CreateElevatorButton("Elevator_F1", f1, new Vector3(-13.8f, y + 1.3f, 1.3f), metal, ZoneId.KillerApartment, "Elevator: Go to Floor 2");
+            CreateSign("Sign_Floor1", f1, new Vector3(-13.8f, y + 2.4f, 0f), "FLOOR 1\n1A / 1B", -90f);
         }
 
-        private static void BuildFloor2(Transform parent, Material wall, Material corrWall, Material corrFloor, Material runner, Material carpet, Material wood, Material metal, Material strip)
+        private static void BuildFloor2(Transform parent, Material wall, Material corrWall, Material trim, Material corrFloor, Material runner, Material carpet, Material wood, Material metal, Material strip)
         {
             Transform f2 = new GameObject("Floor2_KillerAndChute").transform;
             f2.SetParent(parent);
             float y = 8f;
 
-            BuildCorridorShell(f2, "F2", y, wall, corrFloor, runner, strip, new Color(0.85f, 0.50f, 0.40f), 7f);
-            CreateCorridorWallWithDoor("F2_SouthWall", f2, y, -CorridorHalfZ, -9f, corrWall);
-            CreateCorridorWallWithDoor("F2_NorthWall", f2, y, CorridorHalfZ, 8f, corrWall);
+            BuildCorridorShell(f2, "F2", y, wall, trim, corrFloor, runner, strip, new Color(0.85f, 0.50f, 0.40f), 7f);
+            CreateCorridorWallWithDoor("F2_SouthWall", f2, y, -CorridorHalfZ, -9f, corrWall, trim);
+            CreateSign("Sign_Chute", f2, new Vector3(-9f, y + 2.65f, -CorridorHalfZ + 0.16f), "CHUTE / CLOSET", 180f);
+            CreateCorridorWallWithDoor("F2_NorthWall", f2, y, CorridorHalfZ, 8f, corrWall, trim);
+            CreateSign("Sign_Flat2A", f2, new Vector3(8f, y + 2.65f, CorridorHalfZ - 0.16f), "FLAT 2A", 0f);
 
             CreateRoomBox("Utility_F2", f2, -13f, -5f, y, -CorridorHalfZ - WingDepth, -CorridorHalfZ, wall, corrFloor, false);
             CreateContainer("TrashChute_F2", f2, new Vector3(-6.2f, y + 0.9f, -5.5f), new Vector3(1.2f, 1.8f, 0.9f), metal, "Trash Chute", true, 10, "clue_blood_rag");
@@ -214,17 +249,19 @@ namespace DreamsOfBlood.World
             CreateRoomLight("Light_Flat2A", f2, new Vector3(9f, y + 3.4f, 4.0f), new Color(0.95f, 0.30f, 0.25f), 11f, 10f);
 
             CreateElevatorButton("Elevator_F2", f2, new Vector3(-13.8f, y + 1.3f, 1.3f), metal, ZoneId.PoliceStation, "Elevator: Go to Floor 3");
+            CreateSign("Sign_Floor2", f2, new Vector3(-13.8f, y + 2.4f, 0f), "FLOOR 2\n2A / CHUTE", -90f);
         }
 
-        private static void BuildFloor3(Transform parent, Material wall, Material corrWall, Material corrFloor, Material runner, Material carpet, Material wood, Material metal, Material glass, Material strip)
+        private static void BuildFloor3(Transform parent, Material wall, Material corrWall, Material trim, Material corrFloor, Material runner, Material carpet, Material wood, Material metal, Material glass, Material strip)
         {
             Transform f3 = new GameObject("Floor3_Resident3").transform;
             f3.SetParent(parent);
             float y = 12f;
 
-            BuildCorridorShell(f3, "F3", y, wall, corrFloor, runner, strip, new Color(0.80f, 0.82f, 0.90f), 8f);
+            BuildCorridorShell(f3, "F3", y, wall, trim, corrFloor, runner, strip, new Color(0.80f, 0.82f, 0.90f), 8f);
             CreateBox("F3_RoofSlab", f3, new Vector3(2f, y + 4.1f, 0f), new Vector3(32f, 0.2f, 13.2f), wall);
-            CreateCorridorWallWithDoor("F3_SouthWall", f3, y, -CorridorHalfZ, 7f, corrWall);
+            CreateCorridorWallWithDoor("F3_SouthWall", f3, y, -CorridorHalfZ, 7f, corrWall, trim);
+            CreateSign("Sign_Flat3A", f3, new Vector3(7f, y + 2.65f, -CorridorHalfZ + 0.16f), "FLAT 3A", 180f);
             CreateBox("F3_NorthWall", f3, new Vector3(2f, y + 2f, CorridorHalfZ), new Vector3(32f, FloorHeight, 0.25f), corrWall);
 
             CreateRoomBox("Flat3A", f3, 2f, 12f, y, -CorridorHalfZ - WingDepth, -CorridorHalfZ, wall, carpet, true);
@@ -235,9 +272,10 @@ namespace DreamsOfBlood.World
             CreateRoomLight("Light_Flat3A", f3, new Vector3(7f, y + 3.4f, -4.0f), new Color(0.85f, 0.88f, 0.96f), 11f, 10f);
 
             CreateElevatorButton("Elevator_F3", f3, new Vector3(-13.8f, y + 1.3f, 1.3f), metal, ZoneId.Mall, "Elevator: Go to Floor 0");
+            CreateSign("Sign_Floor3", f3, new Vector3(-13.8f, y + 2.4f, 0f), "FLOOR 3\nFLAT 3A", -90f);
         }
 
-        private static void CreateCorridorWallWithDoor(string name, Transform parent, float y, float z, float doorX, Material mat)
+        private static void CreateCorridorWallWithDoor(string name, Transform parent, float y, float z, float doorX, Material mat, Material trim)
         {
             float doorHalfW = 0.95f;
             float leftLen = (doorX - doorHalfW) - CorridorMinX;
@@ -253,6 +291,11 @@ namespace DreamsOfBlood.World
             }
 
             CreateBox($"{name}_Header", parent, new Vector3(doorX, y + 3.15f, z), new Vector3(doorHalfW * 2f, 1.7f, 0.25f), mat);
+
+            // Door frame trim
+            CreateBox($"{name}_FrameL", parent, new Vector3(doorX - doorHalfW, y + 1.15f, z), new Vector3(0.08f, 2.3f, 0.30f), trim);
+            CreateBox($"{name}_FrameR", parent, new Vector3(doorX + doorHalfW, y + 1.15f, z), new Vector3(0.08f, 2.3f, 0.30f), trim);
+            CreateBox($"{name}_FrameTop", parent, new Vector3(doorX, y + 2.32f, z), new Vector3(doorHalfW * 2f + 0.08f, 0.10f, 0.30f), trim);
         }
 
         private static void CreateRoomBox(string name, Transform parent, float minX, float maxX, float y, float minZ, float maxZ, Material wallMat, Material floorMat, bool withSouthWindow)
@@ -298,13 +341,13 @@ namespace DreamsOfBlood.World
             Transform aKiller = CreateAnchor("Anchor_Killer2A", anchorsRoot, new Vector3(-9f, 8.2f, 0f));
             Transform aFloor3 = CreateAnchor("Anchor_Floor3", anchorsRoot, new Vector3(7f, 12.2f, 0f));
 
-            PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+            PlayerController player = Object.FindAnyObjectByType<PlayerController>();
             if (player != null)
             {
                 ZoneRegistry.TeleportTransform(player.transform, new Vector3(-7.0f, 4.2f, -3.5f), Quaternion.identity);
             }
 
-            ZoneRegistry registry = Object.FindFirstObjectByType<ZoneRegistry>();
+            ZoneRegistry registry = Object.FindAnyObjectByType<ZoneRegistry>();
             if (registry != null)
             {
                 registry.ConfigureAnchors(player != null ? player.transform : null, new[]
@@ -337,8 +380,20 @@ namespace DreamsOfBlood.World
             go.name = name;
             go.transform.SetParent(parent);
             go.transform.position = pos;
+            Material mat = CreateRuntimeMaterial(GenerateNoiseTex(tint, 0.05f, false), 0f, 0.3f);
             Renderer r = go.GetComponent<Renderer>();
-            if (r != null) r.sharedMaterial = CreateRuntimeMaterial(GenerateNoiseTex(tint, 0.05f, false), 0f, 0.3f);
+            if (r != null) r.sharedMaterial = mat;
+
+            // Head & Shoulders silhouette for instant readability
+            GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            head.name = $"{name}_Head";
+            head.transform.SetParent(go.transform);
+            head.transform.localPosition = new Vector3(0f, 1.05f, 0f);
+            head.transform.localScale = new Vector3(0.45f, 0.45f, 0.45f);
+            Object.Destroy(head.GetComponent<Collider>());
+            Renderer hr = head.GetComponent<Renderer>();
+            if (hr != null) hr.sharedMaterial = CreateRuntimeMaterial(GenerateNoiseTex(new Color(0.62f, 0.52f, 0.45f), 0.03f, false), 0f, 0.2f);
+
             go.AddComponent<TenantNPC>().Configure(tenantId, fallbackTitle);
         }
 
@@ -358,6 +413,21 @@ namespace DreamsOfBlood.World
         {
             GameObject go = CreateBox(name, parent, pos, new Vector3(0.35f, 0.7f, 0.2f), mat);
             go.AddComponent<TeleportPoint>().Configure(target, prompt);
+        }
+
+        private static void CreateSign(string name, Transform parent, Vector3 pos, string text, float yRot)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yRot, 0f);
+            TextMesh tm = go.AddComponent<TextMesh>();
+            tm.text = text;
+            tm.fontSize = 36;
+            tm.characterSize = 0.08f;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = new Color(0.88f, 0.86f, 0.78f);
         }
 
         private static GameObject CreateBox(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
@@ -477,6 +547,7 @@ namespace DreamsOfBlood.World
                 if (go.GetComponentInChildren<ZoneRegistry>(true) != null) continue;
                 if (go.GetComponentInChildren<GameStateManager>(true) != null) continue;
                 if (go.GetComponentInChildren<GameHUDController>(true) != null) continue;
+                if (go.GetComponentInChildren<AudioAtmosphere>(true) != null) continue;
                 if (go.GetComponentInChildren<UnityEngine.EventSystems.EventSystem>(true) != null) continue;
                 go.SetActive(false);
             }

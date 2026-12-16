@@ -94,6 +94,12 @@ namespace DreamsOfBlood.Core
 
             if (allowEscapeToggle && WasPauseKeyPressedThisFrame())
             {
+                if (DreamsOfBlood.UI.GameHUDController.HasModalOpen ||
+                    DreamsOfBlood.UI.GameHUDController.LastModalCloseFrame == Time.frameCount)
+                {
+                    return;
+                }
+
                 if (IsLevelsOverlayOpen)
                 {
                     CloseLevelsOverlay();

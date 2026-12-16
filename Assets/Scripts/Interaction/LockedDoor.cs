@@ -62,7 +62,7 @@ namespace DreamsOfBlood.Interaction
                 return;
             }
 
-            gsm.MarkInvestigated();
+            gsm.MarkInvestigated(transform.position.y >= 7.5f);
             int toolBonus = gsm.GetBreakInToolBonus();
             bool success = gsm.RollSkillCheck(SkillType.BreakIn, lockDifficulty, toolBonus, out int chance, out int roll);
 

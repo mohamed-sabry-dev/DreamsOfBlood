@@ -36,7 +36,7 @@ namespace DreamsOfBlood.Interaction
             GameStateManager gsm = GameStateManager.Instance;
             if (gsm == null || gsm.IsGameEnded) return;
 
-            gsm.MarkInvestigated();
+            gsm.MarkInvestigated(transform.position.y >= 7.5f);
 
             if (isTrashContainer)
             {

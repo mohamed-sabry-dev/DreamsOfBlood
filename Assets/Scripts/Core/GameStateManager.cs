@@ -173,9 +173,15 @@ namespace DreamsOfBlood.Core
             OnStateChanged?.Invoke();
         }
 
-        public void MarkInvestigated()
+        public void MarkInvestigated(bool onFloor2 = false)
         {
             InvestigatedToday = true;
+            if (onFloor2)
+            {
+                VisitedFloor2Today = true;
+                int gain = Config != null ? Config.floor2InvestigateAggroGain : 5;
+                ModifyKillerAggro(gain);
+            }
         }
 
         public void AdvanceActionSlot(bool failedCheck = false)
@@ -392,7 +398,12 @@ namespace DreamsOfBlood.Core
         public void ModifyEnergy(int delta)
         {
             int maxE = Config != null ? Config.maxEnergy : 10;
+            int prev = Energy;
             Energy = Mathf.Clamp(Energy + delta, 0, maxE);
+            if (prev > 0 && Energy == 0)
+            {
+                Notify("Energy depleted (0/10)! All skill checks suffer -20%. Sleep in Flat 1A or eat Food.");
+            }
             OnStateChanged?.Invoke();
         }
 
@@ -592,6 +603,14 @@ namespace DreamsOfBlood.Core
         {
             if (IsGameEnded) return;
             EndReason = reason;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+
+            int score = _collectedClues.Count * 250 + (reason == GameEndReason.Won ? 500 : 0);
+            PlayerPrefs.SetInt(UI.UIManager.LastScorePrefKey, score);
+            PlayerPrefs.SetFloat(UI.UIManager.LastTimeSecondsPrefKey, Time.timeSinceLevelLoad);
+            PlayerPrefs.Save();
+
             OnStateChanged?.Invoke();
             OnGameEnded?.Invoke(reason);
 

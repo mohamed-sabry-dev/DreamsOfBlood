@@ -99,11 +99,11 @@ namespace DreamsOfBlood.EditorTools
 
             WirePlayerAndZones(root.transform);
 
-            if (Object.FindFirstObjectByType<GameStateManager>() == null)
+            if (Object.FindAnyObjectByType<GameStateManager>() == null)
             {
                 new GameObject("GameStateManager").AddComponent<GameStateManager>();
             }
-            if (Object.FindFirstObjectByType<GameHUDController>() == null)
+            if (Object.FindAnyObjectByType<GameHUDController>() == null)
             {
                 new GameObject("GameHUDController").AddComponent<GameHUDController>();
             }
@@ -373,7 +373,7 @@ namespace DreamsOfBlood.EditorTools
             Transform aKiller = CreateAnchor("Anchor_Killer2A", anchorsRoot, new Vector3(-9f, 8.2f, 0f));
             Transform aFloor3 = CreateAnchor("Anchor_Floor3", anchorsRoot, new Vector3(7f, 12.2f, 0f));
 
-            PlayerController player = Object.FindFirstObjectByType<PlayerController>();
+            PlayerController player = Object.FindAnyObjectByType<PlayerController>();
             if (player != null)
             {
                 // Spawn cleanly inside Player's Flat 1A
@@ -381,7 +381,7 @@ namespace DreamsOfBlood.EditorTools
                 player.transform.rotation = Quaternion.identity;
             }
 
-            ZoneRegistry registry = Object.FindFirstObjectByType<ZoneRegistry>();
+            ZoneRegistry registry = Object.FindAnyObjectByType<ZoneRegistry>();
             if (registry != null)
             {
                 SerializedObject so = new SerializedObject(registry);

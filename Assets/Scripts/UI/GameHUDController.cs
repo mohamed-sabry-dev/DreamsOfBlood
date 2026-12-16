@@ -62,7 +62,19 @@ namespace DreamsOfBlood.UI
         private string _dbgSuspicion = "0";
         private string _dbgAggro = "0";
 
+        // Noir UI Theme
+        private Texture2D _panelBgTex;
+        private Texture2D _barBgTex;
+        private Texture2D _energyTex;
+        private Texture2D _suspTex;
+        private Texture2D _aggroTex;
+        private GUIStyle _panelStyle;
+        private GUIStyle _titleStyle;
+        private GUIStyle _labelStyle;
+        private bool _stylesReady;
+
         public static bool HasModalOpen => Instance != null && Instance._panel != ActivePanel.None;
+        public static int LastModalCloseFrame { get; private set; } = -1;
 
         private void Awake()
         {
@@ -106,6 +118,12 @@ namespace DreamsOfBlood.UI
             {
                 _statusTimer -= Time.unscaledDeltaTime;
                 if (_statusTimer <= 0f) _statusMessage = string.Empty;
+            }
+
+            if (WasKeyPressed(Key.Escape, KeyCode.Escape) && _panel != ActivePanel.None)
+            {
+                ClosePanel();
+                return;
             }
 
             if (WasKeyPressed(Key.Tab, KeyCode.Tab))
@@ -158,6 +176,7 @@ namespace DreamsOfBlood.UI
         public void ClosePanel()
         {
             _panel = ActivePanel.None;
+            LastModalCloseFrame = Time.frameCount;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
@@ -179,6 +198,8 @@ namespace DreamsOfBlood.UI
             GameStateManager gsm = GameStateManager.Instance;
             if (gsm == null) return;
 
+            EnsureStyles();
+            DrawDangerBorder(gsm);
             DrawTopHud(gsm);
             DrawCrosshairAndPrompt();
             DrawToast();
@@ -195,13 +216,79 @@ namespace DreamsOfBlood.UI
             }
         }
 
+        private void EnsureStyles()
+        {
+            if (_stylesReady) return;
+            _stylesReady = true;
+
+            _panelBgTex = MakeSolidTex(new Color(0.06f, 0.06f, 0.08f, 0.92f));
+            _barBgTex = MakeSolidTex(new Color(0.14f, 0.14f, 0.16f, 0.95f));
+            _energyTex = MakeSolidTex(new Color(0.20f, 0.72f, 0.85f, 1f));
+            _suspTex = MakeSolidTex(new Color(0.88f, 0.62f, 0.14f, 1f));
+            _aggroTex = MakeSolidTex(new Color(0.78f, 0.14f, 0.16f, 1f));
+
+            _panelStyle = new GUIStyle(GUI.skin.box);
+            _panelStyle.normal.background = _panelBgTex;
+            _panelStyle.normal.textColor = new Color(0.92f, 0.90f, 0.86f);
+            _panelStyle.fontStyle = FontStyle.Bold;
+            _panelStyle.padding = new RectOffset(10, 10, 8, 8);
+
+            _titleStyle = new GUIStyle(GUI.skin.label);
+            _titleStyle.normal.textColor = new Color(0.95f, 0.92f, 0.86f);
+            _titleStyle.fontStyle = FontStyle.Bold;
+
+            _labelStyle = new GUIStyle(GUI.skin.label);
+            _labelStyle.normal.textColor = new Color(0.84f, 0.84f, 0.82f);
+            _labelStyle.wordWrap = true;
+        }
+
+        private static Texture2D MakeSolidTex(Color c)
+        {
+            Texture2D t = new Texture2D(1, 1);
+            t.SetPixel(0, 0, c);
+            t.Apply();
+            return t;
+        }
+
+        private void DrawDangerBorder(GameStateManager gsm)
+        {
+            if (gsm.KillerAggro < 70 && gsm.Suspicion < 50 && gsm.Energy > 0) return;
+            Color prev = GUI.color;
+            GUI.color = new Color(0.8f, 0.08f, 0.08f, 0.28f);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, 6), _aggroTex);
+            GUI.DrawTexture(new Rect(0, Screen.height - 6, Screen.width, 6), _aggroTex);
+            GUI.color = prev;
+        }
+
         private void DrawTopHud(GameStateManager gsm)
         {
-            GUI.Box(new Rect(10, 10, Screen.width - 20, 52), "");
-            string crouchTag = gsm.IsCrouching ? " | [CROUCH]" : "";
-            string topLine = $"Day {gsm.CurrentDay}/{gsm.MaxDays} ({gsm.CurrentSlot})   |   ${gsm.Money}   |   Energy: {gsm.Energy}/10   |   Suspicion: {gsm.Suspicion}/100   |   Aggro: {gsm.KillerAggro}/100   |   Noise: {gsm.CurrentNoise}   |   Clues: {gsm.CollectedClueIds.Count}{crouchTag}";
-            GUI.Label(new Rect(20, 16, Screen.width - 40, 22), topLine);
-            GUI.Label(new Rect(20, 36, Screen.width - 40, 20), "WASD: Move | C: Crouch | E: Interact | Tab: Inventory/Skills | B: Case Board | M: Fast Travel | F1: Debug | Esc: Pause");
+            GUI.Box(new Rect(10, 10, Screen.width - 20, 86), "", _panelStyle);
+            string crouchTag = gsm.IsCrouching ? "  |  [CROUCHING]" : "";
+            string topLine = $"DAY {gsm.CurrentDay}/{gsm.MaxDays} ({gsm.CurrentSlot})   |   ${gsm.Money}   |   Clues: {gsm.CollectedClueIds.Count}   |   Noise: {gsm.CurrentNoise}{crouchTag}";
+            GUI.Label(new Rect(22, 16, Screen.width - 44, 22), topLine, _titleStyle);
+
+            // Stat Bars
+            DrawStatBar(new Rect(22, 40, 180, 16), "Energy", gsm.Energy, 10, _energyTex);
+            DrawStatBar(new Rect(216, 40, 200, 16), "Suspicion", gsm.Suspicion, 100, _suspTex);
+            DrawStatBar(new Rect(430, 40, 200, 16), "Killer Aggro", gsm.KillerAggro, 100, _aggroTex);
+
+            int minStrong = gsm.Config != null ? gsm.Config.minCluesForStrongTheory : 3;
+            string objective = gsm.CollectedClueIds.Count >= minStrong
+                ? "Objective: Ready to accuse — open Case Board [B] (or in Flat 1A) to link 3+ clues."
+                : "Objective: Break into Flat 1B (Floor 1), question NPCs, search Police Trash / Chute & collect 3+ clues.";
+            GUI.Label(new Rect(22, 60, Screen.width - 44, 18), objective, _labelStyle);
+            GUI.Label(new Rect(22, 76, Screen.width - 44, 18), "WASD: Move  |  C: Crouch  |  E: Interact  |  Tab: Inventory/Skills  |  B: Case Board  |  M: Fast Travel  |  F1: Debug  |  Esc: Pause", _labelStyle);
+        }
+
+        private void DrawStatBar(Rect r, string label, int value, int max, Texture2D fillTex)
+        {
+            GUI.DrawTexture(r, _barBgTex);
+            float pct = max > 0 ? Mathf.Clamp01((float)value / max) : 0f;
+            if (pct > 0f)
+            {
+                GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, (r.width - 2) * pct, r.height - 2), fillTex);
+            }
+            GUI.Label(new Rect(r.x + 6, r.y - 1, r.width - 12, 18), $"{label}: {value}/{max}", _titleStyle);
         }
 
         private void DrawCrosshairAndPrompt()
@@ -215,21 +302,21 @@ namespace DreamsOfBlood.UI
             if (_interactor != null && !string.IsNullOrEmpty(_interactor.CurrentPrompt))
             {
                 string prompt = $"[E] {_interactor.CurrentPrompt}";
-                GUI.Box(new Rect(cx - 190, cy + 18, 380, 28), prompt);
+                GUI.Box(new Rect(cx - 210, cy + 18, 420, 32), prompt, _panelStyle);
             }
         }
 
         private void DrawToast()
         {
             if (string.IsNullOrEmpty(_statusMessage)) return;
-            GUI.Box(new Rect(Screen.width * 0.5f - 280, Screen.height - 54, 560, 34), _statusMessage);
+            GUI.Box(new Rect(Screen.width * 0.5f - 300, Screen.height - 58, 600, 38), _statusMessage, _panelStyle);
         }
 
         private void DrawOpeningPanel()
         {
             Rect box = CenteredRect(560, 240);
-            GUI.Box(box, "DREAMS OF BLOOD — PROLOGUE");
-            GUI.Label(new Rect(box.x + 20, box.y + 40, box.width - 40, 130), OpeningBeats[_openingStep]);
+            GUI.Box(box, "DREAMS OF BLOOD — PROLOGUE", _panelStyle);
+            GUI.Label(new Rect(box.x + 20, box.y + 44, box.width - 40, 126), OpeningBeats[_openingStep], _labelStyle);
 
             if (GUI.Button(new Rect(box.x + 20, box.y + 185, 120, 35), "Skip"))
             {
@@ -250,7 +337,7 @@ namespace DreamsOfBlood.UI
         private void DrawMallPanel(GameStateManager gsm)
         {
             Rect box = CenteredRect(520, 360);
-            GUI.Box(box, $"FLOOR 0 — MALL COUNTER (Money: ${gsm.Money})");
+            GUI.Box(box, $"FLOOR 0 — MALL COUNTER (Money: ${gsm.Money})", _panelStyle);
 
             float y = box.y + 40;
             if (gsm.Database != null)
@@ -295,7 +382,7 @@ namespace DreamsOfBlood.UI
         private void DrawInventoryPanel(GameStateManager gsm)
         {
             Rect box = CenteredRect(560, 420);
-            GUI.Box(box, "INVENTORY & SKILLS");
+            GUI.Box(box, "INVENTORY & SKILLS", _panelStyle);
 
             float y = box.y + 38;
             GUI.Label(new Rect(box.x + 20, y, 240, 22), "<b>Items:</b>");
@@ -352,8 +439,8 @@ namespace DreamsOfBlood.UI
 
             int trust = gsm.GetTrust(tenant.tenantId);
             Rect box = CenteredRect(580, 360);
-            GUI.Box(box, $"{tenant.roleTitle} (Trust: {trust})");
-            GUI.Label(new Rect(box.x + 20, box.y + 40, box.width - 40, 120), _dialogueResponse);
+            GUI.Box(box, $"{tenant.roleTitle} (Trust: {trust})", _panelStyle);
+            GUI.Label(new Rect(box.x + 20, box.y + 44, box.width - 40, 116), _dialogueResponse, _labelStyle);
 
             float by = box.y + 180;
             if (GUI.Button(new Rect(box.x + 20, by, 170, 34), "Friendly Chat (+Trust)"))
@@ -430,11 +517,15 @@ namespace DreamsOfBlood.UI
         private void DrawCaseBoardPanel(GameStateManager gsm)
         {
             Rect box = CenteredRect(660, 470);
-            GUI.Box(box, "CASE BOARD — LINK CLUES & ACCUSE");
+            GUI.Box(box, "CASE BOARD — LINK CLUES & ACCUSE", _panelStyle);
 
-            GUI.Label(new Rect(box.x + 20, box.y + 32, box.width - 40, 24), "Select clues (2 = Theory, 3+ pointing to one suspect = Strong Theory):");
+            GUI.Label(new Rect(box.x + 20, box.y + 34, box.width - 40, 24), "Select clues (2 = Theory, 3+ pointing to one suspect = Strong Theory):", _labelStyle);
 
             _caseScroll = GUI.BeginScrollView(new Rect(box.x + 20, box.y + 60, box.width - 40, 230), _caseScroll, new Rect(0, 0, box.width - 70, Mathf.Max(220, gsm.CollectedClueIds.Count * 32)));
+            if (gsm.CollectedClueIds.Count == 0)
+            {
+                GUI.Label(new Rect(10, 10, box.width - 90, 40), "No clues collected yet. Search Flat 1B (Floor 1), Police Trash (Floor 0), Trash Chute (Floor 2), or question NPCs.");
+            }
             float y = 5;
             foreach (string clueId in gsm.CollectedClueIds)
             {
@@ -506,8 +597,8 @@ namespace DreamsOfBlood.UI
         private void DrawDreamPanel()
         {
             Rect box = CenteredRect(520, 240);
-            GUI.Box(box, _activeDream != null ? $"DREAM — {_activeDream.title}" : "DREAM");
-            GUI.Label(new Rect(box.x + 20, box.y + 45, box.width - 40, 125), _activeDream != null ? _activeDream.surrealText : "...");
+            GUI.Box(box, _activeDream != null ? $"DREAM — {_activeDream.title}" : "DREAM", _panelStyle);
+            GUI.Label(new Rect(box.x + 20, box.y + 45, box.width - 40, 125), _activeDream != null ? _activeDream.surrealText : "...", _labelStyle);
             if (GUI.Button(new Rect(box.x + box.width - 130, box.y + 185, 110, 34), "Wake Up"))
             {
                 ClosePanel();
@@ -517,7 +608,7 @@ namespace DreamsOfBlood.UI
         private void DrawDebugPanel(GameStateManager gsm)
         {
             Rect box = CenteredRect(420, 340);
-            GUI.Box(box, "DEBUG PANEL (F1)");
+            GUI.Box(box, "DEBUG PANEL (F1)", _panelStyle);
 
             GUI.Label(new Rect(box.x + 20, box.y + 35, 100, 24), "Day:");
             _dbgDay = GUI.TextField(new Rect(box.x + 130, box.y + 35, 80, 24), _dbgDay);

@@ -19,14 +19,23 @@ namespace DreamsOfBlood.Core
                 return;
             }
 
-            if (GameStateManager.Instance == null && Object.FindFirstObjectByType<GameStateManager>() == null)
+            if (GameStateManager.Instance == null && Object.FindAnyObjectByType<GameStateManager>() == null)
             {
                 new GameObject(nameof(GameStateManager)).AddComponent<GameStateManager>();
             }
+            else if (GameStateManager.Instance != null && GameStateManager.Instance.IsGameEnded)
+            {
+                GameStateManager.Instance.InitializeNewGame();
+            }
 
-            if (GameHUDController.Instance == null && Object.FindFirstObjectByType<GameHUDController>() == null)
+            if (GameHUDController.Instance == null && Object.FindAnyObjectByType<GameHUDController>() == null)
             {
                 new GameObject(nameof(GameHUDController)).AddComponent<GameHUDController>();
+            }
+
+            if (AudioAtmosphere.Instance == null && Object.FindAnyObjectByType<AudioAtmosphere>() == null)
+            {
+                new GameObject(nameof(AudioAtmosphere)).AddComponent<AudioAtmosphere>();
             }
 
             MainSceneBuilder.EnsureBuiltAtRuntime();
