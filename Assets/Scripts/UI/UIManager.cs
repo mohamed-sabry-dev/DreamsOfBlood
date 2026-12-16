@@ -167,7 +167,10 @@ namespace DreamsOfBlood.UI
             int totalSeconds = Mathf.Max(0, Mathf.RoundToInt(elapsedSeconds));
             int minutes = totalSeconds / 60;
             int seconds = totalSeconds % 60;
-            summaryText.text = $"Score: {score:N0}   |   Time: {minutes:00}:{seconds:00}";
+            string reasonPrefix = !string.IsNullOrEmpty(GameStateManager.LastEndSummary)
+                ? $"{GameStateManager.LastEndSummary}\n"
+                : string.Empty;
+            summaryText.text = $"{reasonPrefix}Score: {score:N0}   |   Time: {minutes:00}:{seconds:00}";
         }
 
         private static void SelectLocation(ZoneId zone)
@@ -267,7 +270,7 @@ namespace DreamsOfBlood.UI
 
         private void PopulateDynamicText()
         {
-            if (_resolvedMode != UIScreenMode.LevelWon || summaryText == null)
+            if ((_resolvedMode != UIScreenMode.LevelWon && _resolvedMode != UIScreenMode.LevelLost) || summaryText == null)
             {
                 return;
             }

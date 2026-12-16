@@ -112,12 +112,6 @@ namespace DreamsOfBlood.EditorTools
             db.clues.Add(CreateClue("clue_debt_note", "Angry Debt Note", "A heated note about unpaid money (points to Resident 3).", ClueCategory.Evidence, "resident_3", false));
             db.clues.Add(CreateClue("clue_cash_envelope", "Unmarked Cash Envelope", "Found in police trash; suggests Officer took hush money.", ClueCategory.Trash, "officer", false));
 
-            // Dreams
-            db.dreams.Add(CreateDream("dream_1", "Rust & Keys", "A brass key turns in the dark. Red drips onto concrete behind a numbered door.", "clue_lock_cylinder", 0, "resident_2", false));
-            db.dreams.Add(CreateDream("dream_2", "The Chute", "Something heavy falls down the metal shaft. Coveralls vanish into fluorescent hum.", "clue_blood_rag", 1, "resident_2", false));
-            db.dreams.Add(CreateDream("dream_3", "Glass Vials", "Pharmacy bells ring underwater while labels peel off empty sedative bottles.", "clue_sedative_vials", 2, "resident_2", false));
-            db.dreams.Add(CreateDream("dream_4", "Doubt", "An envelope of cash burns in a trash bin—was it a bribe, or a distraction?", "clue_cash_envelope", 1, "officer", true));
-
             EditorUtility.SetDirty(db);
             EditorUtility.SetDirty(cfg);
             return db;

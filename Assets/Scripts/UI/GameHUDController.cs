@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DreamsOfBlood.Core;
 using DreamsOfBlood.Data;
 using DreamsOfBlood.Interaction;
+using DreamsOfBlood.Player;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -21,14 +22,14 @@ namespace DreamsOfBlood.UI
             Inventory = 3,
             Dialogue = 4,
             CaseBoard = 5,
-            Dream = 6,
-            Debug = 7
+            Debug = 6
         }
 
         [SerializeField] private bool showOpeningOnStart = true;
 
         private ActivePanel _panel = ActivePanel.None;
         private PlayerInteractor _interactor;
+        private PlayerController _player;
         private string _statusMessage = string.Empty;
         private float _statusTimer;
 
@@ -36,11 +37,9 @@ namespace DreamsOfBlood.UI
         private int _openingStep;
         private static readonly string[] OpeningBeats =
         {
-            "DAY 0 — MORNING\nYou wake up in Flat 1A. Cold coffee. An empty journal. Another grey day in Block 9-C.",
-            "CORRIDOR\nPolice tape across Flat 1B. An Officer tells you there's been a homicide: \"Lock your door. Sleep with one eye open.\"",
-            "WORK\nYou clock in, stare at the screen, and everything blurs into static...",
-            "NIGHT\nYou return to a messy flat and collapse onto your bed.",
-            "THE DREAM\nYou dream of blood on concrete and a brass key turning in the dark. You wake up—and decide to investigate."
+            "DAY 1 — MORNING\nYou wake up in Flat 1A. Cold coffee. An empty journal. Another grey day in Block 9-C.",
+            "CORRIDOR\nPolice tape across Flat 1B. An Officer tells you there's been a homicide: \"Lock your door. Stay out of trouble.\"",
+            "THE INVESTIGATION\nEveryone in Block 9-C is hiding something. Break in, question the residents, gather 3+ clues, and expose the killer."
         };
 
         // Dialogue
@@ -51,9 +50,6 @@ namespace DreamsOfBlood.UI
         private readonly HashSet<string> _selectedClues = new HashSet<string>();
         private string _selectedSuspectId = "resident_2";
         private Vector2 _caseScroll;
-
-        // Dream
-        private DreamDefinitionSO _activeDream;
 
         // Debug
         private string _dbgDay = "1";
@@ -89,10 +85,10 @@ namespace DreamsOfBlood.UI
         private void Start()
         {
             _interactor = FindFirstObjectByType<PlayerInteractor>();
+            _player = FindAnyObjectByType<PlayerController>();
             if (GameStateManager.Instance != null)
             {
                 GameStateManager.Instance.OnStatusMessage += HandleStatusMessage;
-                GameStateManager.Instance.OnDreamTriggered += HandleDreamTriggered;
             }
 
             if (showOpeningOnStart)
@@ -107,7 +103,6 @@ namespace DreamsOfBlood.UI
             if (GameStateManager.Instance != null)
             {
                 GameStateManager.Instance.OnStatusMessage -= HandleStatusMessage;
-                GameStateManager.Instance.OnDreamTriggered -= HandleDreamTriggered;
             }
             if (Instance == this) Instance = null;
         }
@@ -187,12 +182,6 @@ namespace DreamsOfBlood.UI
             _statusTimer = 5f;
         }
 
-        private void HandleDreamTriggered(DreamDefinitionSO dream)
-        {
-            _activeDream = dream;
-            OpenPanel(ActivePanel.Dream);
-        }
-
         private void OnGUI()
         {
             GameStateManager gsm = GameStateManager.Instance;
@@ -201,6 +190,7 @@ namespace DreamsOfBlood.UI
             EnsureStyles();
             DrawDangerBorder(gsm);
             DrawTopHud(gsm);
+            DrawFloorMinimap();
             DrawCrosshairAndPrompt();
             DrawToast();
 
@@ -211,7 +201,6 @@ namespace DreamsOfBlood.UI
                 case ActivePanel.Inventory: DrawInventoryPanel(gsm); break;
                 case ActivePanel.Dialogue: DrawDialoguePanel(gsm); break;
                 case ActivePanel.CaseBoard: DrawCaseBoardPanel(gsm); break;
-                case ActivePanel.Dream: DrawDreamPanel(); break;
                 case ActivePanel.Debug: DrawDebugPanel(gsm); break;
             }
         }
@@ -289,6 +278,39 @@ namespace DreamsOfBlood.UI
                 GUI.DrawTexture(new Rect(r.x + 1, r.y + 1, (r.width - 2) * pct, r.height - 2), fillTex);
             }
             GUI.Label(new Rect(r.x + 6, r.y - 1, r.width - 12, 18), $"{label}: {value}/{max}", _titleStyle);
+        }
+
+        private void DrawFloorMinimap()
+        {
+            if (_player == null) return;
+
+            float mapW = 210f;
+            float mapH = 92f;
+            Rect box = new Rect(Screen.width - mapW - 14f, 104f, mapW, mapH);
+            GUI.Box(box, "", _panelStyle);
+
+            Vector3 p = _player.transform.position;
+            int floor = Mathf.Clamp(Mathf.FloorToInt((p.y + 1.0f) / 4.0f), 0, 3);
+            string floorName = floor switch
+            {
+                0 => "F0: Police (N) / Mall (S)",
+                1 => "F1: 1A, 1C (S) / 1B (N)",
+                2 => "F2: Chute, 2B (S) / 2A (N)",
+                _ => "F3: 3A (S) / 3B (N)"
+            };
+            GUI.Label(new Rect(box.x + 8, box.y + 4, mapW - 16, 18), floorName, _titleStyle);
+
+            // Draw corridor band (X: -18..18, Z: -6.5..6.5)
+            Rect mapArea = new Rect(box.x + 12, box.y + 26, mapW - 24, mapH - 36);
+            GUI.DrawTexture(mapArea, _barBgTex);
+            Rect corrBand = new Rect(mapArea.x + 20, mapArea.y + mapArea.height * 0.36f, mapArea.width - 24, mapArea.height * 0.28f);
+            GUI.DrawTexture(corrBand, _panelBgTex);
+
+            float nx = Mathf.InverseLerp(-18f, 18f, p.x);
+            float nz = Mathf.InverseLerp(6.5f, -6.5f, p.z);
+            float px = mapArea.x + nx * (mapArea.width - 8);
+            float py = mapArea.y + nz * (mapArea.height - 8);
+            GUI.DrawTexture(new Rect(px, py, 8, 8), _energyTex);
         }
 
         private void DrawCrosshairAndPrompt()
@@ -592,17 +614,6 @@ namespace DreamsOfBlood.UI
                 if (c != null && c.linkedSuspectId == suspectId) count++;
             }
             return count;
-        }
-
-        private void DrawDreamPanel()
-        {
-            Rect box = CenteredRect(520, 240);
-            GUI.Box(box, _activeDream != null ? $"DREAM — {_activeDream.title}" : "DREAM", _panelStyle);
-            GUI.Label(new Rect(box.x + 20, box.y + 45, box.width - 40, 125), _activeDream != null ? _activeDream.surrealText : "...", _labelStyle);
-            if (GUI.Button(new Rect(box.x + box.width - 130, box.y + 185, 110, 34), "Wake Up"))
-            {
-                ClosePanel();
-            }
         }
 
         private void DrawDebugPanel(GameStateManager gsm)

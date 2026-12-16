@@ -22,7 +22,7 @@ namespace DreamsOfBlood.World
 
         public static void EnsureBuiltAtRuntime()
         {
-            if (GameObject.Find("Block9C_OverhaulV3") != null)
+            if (GameObject.Find("Block9C_RemasterV6") != null)
             {
                 return;
             }
@@ -55,8 +55,9 @@ namespace DreamsOfBlood.World
             Material tapeMat = CreateEmissiveMaterial(new Color(0.85f, 0.68f, 0.08f));
 
             GameObject root = new GameObject(BuildingRootName);
-            new GameObject("Block9C_OverhaulV3").transform.SetParent(root.transform);
+            new GameObject("Block9C_RemasterV6").transform.SetParent(root.transform);
             DeactivateLegacyGeometry(root);
+            RemasterPostFX.EnsurePostProcessing(root.transform);
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.12f, 0.13f, 0.16f);
@@ -121,7 +122,7 @@ namespace DreamsOfBlood.World
             }
         }
 
-        private static void BuildCorridorShell(Transform parent, string tag, float y, Material wall, Material trim, Material corrFloor, Material runner, Material strip, Color lightColor, float lightIntensity)
+        private static void BuildCorridorShell(Transform parent, string tag, float y, Material wall, Material trim, Material corrFloor, Material runner, Material strip, Color lightColor, float lightIntensity, bool flicker = false)
         {
             float len = CorridorMaxX - CorridorMinX;
             float midX = (CorridorMinX + CorridorMaxX) * 0.5f;
@@ -144,7 +145,7 @@ namespace DreamsOfBlood.World
             for (float lx = -10f; lx <= 14f; lx += 8f)
             {
                 CreateBox($"{tag}_Strip_{lx}", parent, new Vector3(lx, y + 3.74f, 0f), new Vector3(1.6f, 0.06f, 0.35f), strip);
-                CreateRoomLight($"{tag}_CorrLight_{lx}", parent, new Vector3(lx, y + 3.35f, 0f), lightColor, 11f, lightIntensity);
+                CreateRoomLight($"{tag}_CorrLight_{lx}", parent, new Vector3(lx, y + 3.35f, 0f), lightColor, 11f, lightIntensity, flicker);
             }
         }
 
@@ -174,6 +175,8 @@ namespace DreamsOfBlood.World
             CreateNPC("NPC_Clerk", f0, new Vector3(6f, y + 1.0f, -5.3f), "clerk", "Clerk", new Color(0.24f, 0.42f, 0.28f));
             CreateBox("MallShelf_A", f0, new Vector3(12f, y + 1.1f, -4.0f), new Vector3(0.8f, 2.2f, 3.2f), metal);
             CreateBox("MallShelf_B", f0, new Vector3(15f, y + 1.1f, -4.0f), new Vector3(0.8f, 2.2f, 3.2f), metal);
+            CreateBox("MallBox_1", f0, new Vector3(12f, y + 2.35f, -3.5f), new Vector3(0.45f, 0.3f, 0.5f), wood);
+            CreateBox("MallBox_2", f0, new Vector3(15f, y + 2.35f, -4.4f), new Vector3(0.5f, 0.3f, 0.45f), strip);
             CreateRoomLight("Light_Mall", f0, new Vector3(9f, y + 3.4f, -4.0f), new Color(0.95f, 0.92f, 0.70f), 14f, 12f);
 
             CreateElevatorButton("Elevator_F0", f0, new Vector3(-13.8f, y + 1.3f, 1.3f), metal, ZoneId.VictimApartment, "Elevator: Go to Floor 1");
@@ -187,25 +190,33 @@ namespace DreamsOfBlood.World
             float y = 4f;
 
             BuildCorridorShell(f1, "F1", y, wall, trim, corrFloor, runner, strip, new Color(0.85f, 0.78f, 0.62f), 8f);
-            CreateCorridorWallWithDoor("F1_SouthWall", f1, y, -CorridorHalfZ, -7f, corrWall, trim);
-            CreateSign("Sign_Flat1A", f1, new Vector3(-7f, y + 2.65f, -CorridorHalfZ + 0.16f), "FLAT 1A", 180f);
+            CreateCorridorWallWithTwoDoors("F1_SouthWall", f1, y, -CorridorHalfZ, -8f, 6f, corrWall, trim);
+            CreateSign("Sign_Flat1A", f1, new Vector3(-8f, y + 2.65f, -CorridorHalfZ + 0.16f), "FLAT 1A", 180f);
+            CreateSign("Sign_Flat1C", f1, new Vector3(6f, y + 2.65f, -CorridorHalfZ + 0.16f), "FLAT 1C", 180f);
             CreateCorridorWallWithDoor("F1_NorthWall", f1, y, CorridorHalfZ, 8f, corrWall, trim);
             CreateSign("Sign_Flat1B", f1, new Vector3(8f, y + 2.65f, CorridorHalfZ - 0.16f), "FLAT 1B", 0f);
 
             // Flat 1A (Player's Flat)
-            CreateRoomBox("Flat1A", f1, -12f, -2f, y, -CorridorHalfZ - WingDepth, -CorridorHalfZ, wall, carpet, true);
-            CreateLockedDoor("Door_Flat1A", f1, new Vector3(-7f, y + 1.15f, -CorridorHalfZ), wood, "door_flat1a", "Flat 1A (Your Flat)", "player", 0, 0, false);
-            GameObject bed = CreateBox("Bed_Flat1A", f1, new Vector3(-10.5f, y + 0.35f, -5.0f), new Vector3(1.5f, 0.7f, 2.2f), wood);
+            CreateRoomBox("Flat1A", f1, -13f, -3f, y, -CorridorHalfZ - WingDepth, -CorridorHalfZ, wall, carpet, true);
+            CreateLockedDoor("Door_Flat1A", f1, new Vector3(-8f, y + 1.15f, -CorridorHalfZ), wood, "door_flat1a", "Flat 1A (Your Flat)", "player", 0, 0, false);
+            GameObject bed = CreateBox("Bed_Flat1A", f1, new Vector3(-11.5f, y + 0.35f, -5.0f), new Vector3(1.5f, 0.7f, 2.2f), wood);
             bed.AddComponent<BedInteractable>();
-            CreateBox("Bed_Pillow_1A", f1, new Vector3(-10.5f, y + 0.76f, -5.7f), new Vector3(1.0f, 0.14f, 0.5f), strip);
-            GameObject board = CreateBox("CaseBoard_Flat1A", f1, new Vector3(-4.2f, y + 1.5f, -1.7f), new Vector3(1.8f, 1.1f, 0.15f), wood);
+            CreateBox("Bed_Pillow_1A", f1, new Vector3(-11.5f, y + 0.76f, -5.7f), new Vector3(1.0f, 0.14f, 0.5f), strip);
+            GameObject board = CreateBox("CaseBoard_Flat1A", f1, new Vector3(-5.2f, y + 1.5f, -1.7f), new Vector3(1.8f, 1.1f, 0.15f), wood);
             board.AddComponent<CaseBoardInteractable>();
-            CreateBox("Board_Card1", f1, new Vector3(-4.6f, y + 1.65f, -1.80f), new Vector3(0.32f, 0.24f, 0.03f), strip);
-            CreateBox("Board_Card2", f1, new Vector3(-4.1f, y + 1.40f, -1.80f), new Vector3(0.32f, 0.24f, 0.03f), strip);
-            CreateBox("Board_Card3", f1, new Vector3(-3.7f, y + 1.68f, -1.80f), new Vector3(0.32f, 0.24f, 0.03f), runner);
-            CreateBox("Desk_Flat1A", f1, new Vector3(-4.2f, y + 0.45f, -5.6f), new Vector3(1.8f, 0.9f, 0.9f), wood);
-            CreateBox("Window_Flat1A", f1, new Vector3(-7.0f, y + 1.7f, -6.35f), new Vector3(2.4f, 1.4f, 0.1f), glass);
-            CreateRoomLight("Light_Flat1A", f1, new Vector3(-7.0f, y + 3.4f, -4.0f), new Color(0.90f, 0.78f, 0.60f), 11f, 10f);
+            CreateBox("Board_Card1", f1, new Vector3(-5.6f, y + 1.65f, -1.80f), new Vector3(0.32f, 0.24f, 0.03f), strip);
+            CreateBox("Board_Card2", f1, new Vector3(-5.1f, y + 1.40f, -1.80f), new Vector3(0.32f, 0.24f, 0.03f), strip);
+            CreateBox("Board_Card3", f1, new Vector3(-4.7f, y + 1.68f, -1.80f), new Vector3(0.32f, 0.24f, 0.03f), runner);
+            CreateBox("Desk_Flat1A", f1, new Vector3(-5.2f, y + 0.45f, -5.6f), new Vector3(1.8f, 0.9f, 0.9f), wood);
+            CreateBox("Window_Flat1A", f1, new Vector3(-8.0f, y + 1.7f, -6.35f), new Vector3(2.4f, 1.4f, 0.1f), glass);
+            CreateRoomLight("Light_Flat1A", f1, new Vector3(-8.0f, y + 3.4f, -4.0f), new Color(0.90f, 0.78f, 0.60f), 11f, 10f);
+
+            // Flat 1C (Resident 1)
+            CreateRoomBox("Flat1C", f1, 1f, 11f, y, -CorridorHalfZ - WingDepth, -CorridorHalfZ, wall, carpet, true);
+            CreateLockedDoor("Door_Flat1C", f1, new Vector3(6f, y + 1.15f, -CorridorHalfZ), wood, "door_flat1c", "Resident 1's Flat (1C)", "resident_1", 10, 2, true);
+            CreateNPC("NPC_Resident1", f1, new Vector3(6f, y + 1.0f, -4.5f), "resident_1", "Resident 1", new Color(0.35f, 0.32f, 0.22f));
+            CreateBox("Table_Flat1C", f1, new Vector3(3f, y + 0.45f, -5.0f), new Vector3(1.5f, 0.9f, 1.0f), wood);
+            CreateRoomLight("Light_Flat1C", f1, new Vector3(6f, y + 3.4f, -4.0f), new Color(0.85f, 0.80f, 0.65f), 11f, 10f);
 
             // Flat 1B (Victim's Crime Scene)
             CreateRoomBox("Flat1B", f1, 4f, 14f, y, CorridorHalfZ, CorridorHalfZ + WingDepth, wall, carpet, false);
@@ -217,7 +228,7 @@ namespace DreamsOfBlood.World
             CreateClueObj("Clue_LockCylinder", f1, new Vector3(8.5f, y + 0.9f, 2.3f), metal, "clue_lock_cylinder", "Scratched Lock Cylinder", ClueSource.VictimApartment);
             CreateContainer("Drawer_Flat1B", f1, new Vector3(12.5f, y + 0.5f, 5.5f), new Vector3(1.4f, 1.0f, 0.8f), wood, "Victim's Desk Drawer", false, 10, "clue_debt_note");
             CreateBox("Bed_Flat1B", f1, new Vector3(5.5f, y + 0.35f, 5.0f), new Vector3(1.5f, 0.7f, 2.2f), wood);
-            CreateRoomLight("Light_Flat1B", f1, new Vector3(9f, y + 3.4f, 4.0f), new Color(0.58f, 0.75f, 0.88f), 11f, 10f);
+            CreateRoomLight("Light_Flat1B", f1, new Vector3(9f, y + 3.4f, 4.0f), new Color(0.58f, 0.75f, 0.88f), 11f, 10f, true);
 
             CreateElevatorButton("Elevator_F1", f1, new Vector3(-13.8f, y + 1.3f, 1.3f), metal, ZoneId.KillerApartment, "Elevator: Go to Floor 2");
             CreateSign("Sign_Floor1", f1, new Vector3(-13.8f, y + 2.4f, 0f), "FLOOR 1\n1A / 1B", -90f);
@@ -229,9 +240,10 @@ namespace DreamsOfBlood.World
             f2.SetParent(parent);
             float y = 8f;
 
-            BuildCorridorShell(f2, "F2", y, wall, trim, corrFloor, runner, strip, new Color(0.85f, 0.50f, 0.40f), 7f);
-            CreateCorridorWallWithDoor("F2_SouthWall", f2, y, -CorridorHalfZ, -9f, corrWall, trim);
+            BuildCorridorShell(f2, "F2", y, wall, trim, corrFloor, runner, strip, new Color(0.85f, 0.45f, 0.35f), 7f, true);
+            CreateCorridorWallWithTwoDoors("F2_SouthWall", f2, y, -CorridorHalfZ, -9f, 6f, corrWall, trim);
             CreateSign("Sign_Chute", f2, new Vector3(-9f, y + 2.65f, -CorridorHalfZ + 0.16f), "CHUTE / CLOSET", 180f);
+            CreateSign("Sign_Flat2B", f2, new Vector3(6f, y + 2.65f, -CorridorHalfZ + 0.16f), "FLAT 2B", 180f);
             CreateCorridorWallWithDoor("F2_NorthWall", f2, y, CorridorHalfZ, 8f, corrWall, trim);
             CreateSign("Sign_Flat2A", f2, new Vector3(8f, y + 2.65f, CorridorHalfZ - 0.16f), "FLAT 2A", 0f);
 
@@ -240,6 +252,13 @@ namespace DreamsOfBlood.World
             GameObject closet = CreateBox("HidingCloset_F2", f2, new Vector3(-11.5f, y + 1.1f, -5.5f), new Vector3(1.2f, 2.2f, 1.2f), wood);
             closet.AddComponent<HidingSpot>();
             CreateRoomLight("Light_Utility_F2", f2, new Vector3(-9f, y + 3.4f, -4.0f), new Color(0.80f, 0.55f, 0.45f), 10f, 9f);
+
+            // Flat 2B (Resident 4)
+            CreateRoomBox("Flat2B", f2, 1f, 11f, y, -CorridorHalfZ - WingDepth, -CorridorHalfZ, wall, carpet, false);
+            CreateLockedDoor("Door_Flat2B", f2, new Vector3(6f, y + 1.15f, -CorridorHalfZ), wood, "door_flat2b", "Resident 4's Flat (2B)", "resident_4", 20, 2, true);
+            CreateNPC("NPC_Resident4", f2, new Vector3(6f, y + 1.0f, -4.5f), "resident_4", "Resident 4", new Color(0.32f, 0.28f, 0.36f));
+            CreateContainer("Nightstand_2B", f2, new Vector3(9.5f, y + 0.45f, -5.5f), new Vector3(1.0f, 0.9f, 0.8f), wood, "Nightstand (2B)", false, 10, "clue_spare_key_log");
+            CreateRoomLight("Light_Flat2B", f2, new Vector3(6f, y + 3.4f, -4.0f), new Color(0.80f, 0.65f, 0.55f), 11f, 10f);
 
             CreateRoomBox("Flat2A", f2, 4f, 14f, y, CorridorHalfZ, CorridorHalfZ + WingDepth, wall, carpet, false);
             CreateLockedDoor("Door_Flat2A", f2, new Vector3(8f, y + 1.15f, CorridorHalfZ), metal, "door_flat2a", "Resident 2's Flat (2A)", "resident_2", 30, 1, true);
@@ -260,16 +279,27 @@ namespace DreamsOfBlood.World
 
             BuildCorridorShell(f3, "F3", y, wall, trim, corrFloor, runner, strip, new Color(0.80f, 0.82f, 0.90f), 8f);
             CreateBox("F3_RoofSlab", f3, new Vector3(2f, y + 4.1f, 0f), new Vector3(32f, 0.2f, 13.2f), wall);
-            CreateCorridorWallWithDoor("F3_SouthWall", f3, y, -CorridorHalfZ, 7f, corrWall, trim);
-            CreateSign("Sign_Flat3A", f3, new Vector3(7f, y + 2.65f, -CorridorHalfZ + 0.16f), "FLAT 3A", 180f);
-            CreateBox("F3_NorthWall", f3, new Vector3(2f, y + 2f, CorridorHalfZ), new Vector3(32f, FloorHeight, 0.25f), corrWall);
+            CreateCorridorWallWithDoor("F3_SouthWall", f3, y, -CorridorHalfZ, -7f, corrWall, trim);
+            CreateSign("Sign_Flat3A", f3, new Vector3(-7f, y + 2.65f, -CorridorHalfZ + 0.16f), "FLAT 3A", 180f);
+            CreateCorridorWallWithDoor("F3_NorthWall", f3, y, CorridorHalfZ, 8f, corrWall, trim);
+            CreateSign("Sign_Flat3B", f3, new Vector3(8f, y + 2.65f, CorridorHalfZ - 0.16f), "FLAT 3B", 0f);
 
-            CreateRoomBox("Flat3A", f3, 2f, 12f, y, -CorridorHalfZ - WingDepth, -CorridorHalfZ, wall, carpet, true);
-            CreateLockedDoor("Door_Flat3A", f3, new Vector3(7f, y + 1.15f, -CorridorHalfZ), wood, "door_flat3a", "Resident 3's Flat (3A)", "resident_3", 10, 2, true);
-            CreateNPC("NPC_Resident3", f3, new Vector3(7f, y + 1.0f, -4.5f), "resident_3", "Resident 3", new Color(0.28f, 0.36f, 0.48f));
-            CreateBox("Table_Flat3A", f3, new Vector3(4f, y + 0.45f, -5.0f), new Vector3(1.6f, 0.9f, 1.0f), wood);
-            CreateBox("Window_Flat3A", f3, new Vector3(7f, y + 1.7f, -6.35f), new Vector3(2.4f, 1.4f, 0.1f), glass);
-            CreateRoomLight("Light_Flat3A", f3, new Vector3(7f, y + 3.4f, -4.0f), new Color(0.85f, 0.88f, 0.96f), 11f, 10f);
+            // Flat 3A (Resident 3)
+            CreateRoomBox("Flat3A", f3, -12f, -2f, y, -CorridorHalfZ - WingDepth, -CorridorHalfZ, wall, carpet, true);
+            CreateLockedDoor("Door_Flat3A", f3, new Vector3(-7f, y + 1.15f, -CorridorHalfZ), wood, "door_flat3a", "Resident 3's Flat (3A)", "resident_3", 10, 2, true);
+            CreateNPC("NPC_Resident3", f3, new Vector3(-7f, y + 1.0f, -4.5f), "resident_3", "Resident 3", new Color(0.28f, 0.36f, 0.48f));
+            CreateContainer("Drawer_3A", f3, new Vector3(-10.5f, y + 0.45f, -5.0f), new Vector3(1.4f, 0.9f, 0.9f), wood, "Drawer (3A)", false, 10, "clue_spare_key_missing");
+            CreateClueObj("Clue_Receipt3A", f3, new Vector3(-4.0f, y + 0.85f, -4.5f), metal, "clue_late_visit_3a", "Late Night Receipt (3A)", ClueSource.VictimApartment);
+            CreateBox("Window_Flat3A", f3, new Vector3(-7f, y + 1.7f, -6.35f), new Vector3(2.4f, 1.4f, 0.1f), glass);
+            CreateRoomLight("Light_Flat3A", f3, new Vector3(-7f, y + 3.4f, -4.0f), new Color(0.85f, 0.88f, 0.96f), 11f, 10f);
+
+            // Flat 3B (Resident 5)
+            CreateRoomBox("Flat3B", f3, 4f, 14f, y, CorridorHalfZ, CorridorHalfZ + WingDepth, wall, carpet, false);
+            CreateLockedDoor("Door_Flat3B", f3, new Vector3(8f, y + 1.15f, CorridorHalfZ), wood, "door_flat3b", "Resident 5's Flat (3B)", "resident_5", 20, 2, true);
+            CreateNPC("NPC_Resident5", f3, new Vector3(8f, y + 1.0f, 4.5f), "resident_5", "Resident 5", new Color(0.38f, 0.25f, 0.28f));
+            CreateContainer("Closet_3B", f3, new Vector3(12.5f, y + 0.9f, 5.5f), new Vector3(1.2f, 1.8f, 0.9f), wood, "Closet (3B)", false, 10, "clue_torn_gloves");
+            CreateContainer("Desk_3B", f3, new Vector3(5.2f, y + 0.45f, 5.2f), new Vector3(1.5f, 0.9f, 0.8f), wood, "Desk (3B)", false, 10, "clue_angry_note_3b");
+            CreateRoomLight("Light_Flat3B", f3, new Vector3(9f, y + 3.4f, 4.0f), new Color(0.85f, 0.82f, 0.92f), 11f, 10f);
 
             CreateElevatorButton("Elevator_F3", f3, new Vector3(-13.8f, y + 1.3f, 1.3f), metal, ZoneId.Mall, "Elevator: Go to Floor 0");
             CreateSign("Sign_Floor3", f3, new Vector3(-13.8f, y + 2.4f, 0f), "FLOOR 3\nFLAT 3A", -90f);
@@ -296,6 +326,38 @@ namespace DreamsOfBlood.World
             CreateBox($"{name}_FrameL", parent, new Vector3(doorX - doorHalfW, y + 1.15f, z), new Vector3(0.08f, 2.3f, 0.30f), trim);
             CreateBox($"{name}_FrameR", parent, new Vector3(doorX + doorHalfW, y + 1.15f, z), new Vector3(0.08f, 2.3f, 0.30f), trim);
             CreateBox($"{name}_FrameTop", parent, new Vector3(doorX, y + 2.32f, z), new Vector3(doorHalfW * 2f + 0.08f, 0.10f, 0.30f), trim);
+        }
+
+        private static void CreateCorridorWallWithTwoDoors(string name, Transform parent, float y, float z, float door1X, float door2X, Material mat, Material trim)
+        {
+            float doorHalfW = 0.95f;
+            float leftLen = (door1X - doorHalfW) - CorridorMinX;
+            if (leftLen > 0.1f)
+            {
+                CreateBox($"{name}_L", parent, new Vector3(CorridorMinX + leftLen * 0.5f, y + 2f, z), new Vector3(leftLen, FloorHeight, 0.25f), mat);
+            }
+
+            float midLen = (door2X - doorHalfW) - (door1X + doorHalfW);
+            if (midLen > 0.1f)
+            {
+                CreateBox($"{name}_M", parent, new Vector3((door1X + doorHalfW) + midLen * 0.5f, y + 2f, z), new Vector3(midLen, FloorHeight, 0.25f), mat);
+            }
+
+            float rightLen = CorridorMaxX - (door2X + doorHalfW);
+            if (rightLen > 0.1f)
+            {
+                CreateBox($"{name}_R", parent, new Vector3((door2X + doorHalfW) + rightLen * 0.5f, y + 2f, z), new Vector3(rightLen, FloorHeight, 0.25f), mat);
+            }
+
+            float[] doors = { door1X, door2X };
+            for (int i = 0; i < doors.Length; i++)
+            {
+                float dx = doors[i];
+                CreateBox($"{name}_Header_{i}", parent, new Vector3(dx, y + 3.15f, z), new Vector3(doorHalfW * 2f, 1.7f, 0.25f), mat);
+                CreateBox($"{name}_FrameL_{i}", parent, new Vector3(dx - doorHalfW, y + 1.15f, z), new Vector3(0.08f, 2.3f, 0.30f), trim);
+                CreateBox($"{name}_FrameR_{i}", parent, new Vector3(dx + doorHalfW, y + 1.15f, z), new Vector3(0.08f, 2.3f, 0.30f), trim);
+                CreateBox($"{name}_FrameTop_{i}", parent, new Vector3(dx, y + 2.32f, z), new Vector3(doorHalfW * 2f + 0.08f, 0.10f, 0.30f), trim);
+            }
         }
 
         private static void CreateRoomBox(string name, Transform parent, float minX, float maxX, float y, float minZ, float maxZ, Material wallMat, Material floorMat, bool withSouthWindow)
@@ -344,7 +406,7 @@ namespace DreamsOfBlood.World
             PlayerController player = Object.FindAnyObjectByType<PlayerController>();
             if (player != null)
             {
-                ZoneRegistry.TeleportTransform(player.transform, new Vector3(-7.0f, 4.2f, -3.5f), Quaternion.identity);
+                ZoneRegistry.TeleportTransform(player.transform, new Vector3(-8.0f, 4.2f, -3.5f), Quaternion.identity);
             }
 
             ZoneRegistry registry = Object.FindAnyObjectByType<ZoneRegistry>();
@@ -445,7 +507,7 @@ namespace DreamsOfBlood.World
             return go;
         }
 
-        private static void CreateRoomLight(string name, Transform parent, Vector3 pos, Color color, float range, float intensity)
+        private static void CreateRoomLight(string name, Transform parent, Vector3 pos, Color color, float range, float intensity, bool flicker = false)
         {
             GameObject go = new GameObject(name);
             go.transform.SetParent(parent);
@@ -456,6 +518,7 @@ namespace DreamsOfBlood.World
             l.range = range;
             l.intensity = intensity;
             l.shadows = LightShadows.Soft;
+            if (flicker) go.AddComponent<LightFlicker>();
         }
 
         private static Material CreateRuntimeMaterial(Texture2D tex, float metallic, float smoothness)
@@ -466,7 +529,32 @@ namespace DreamsOfBlood.World
             mat.SetColor("_BaseColor", Color.white);
             mat.SetFloat("_Metallic", metallic);
             mat.SetFloat("_Smoothness", smoothness);
+            Texture2D normal = GenerateNormalFromHeight(tex, 1.8f);
+            mat.EnableKeyword("_NORMALMAP");
+            mat.SetTexture("_BumpMap", normal);
+            mat.SetFloat("_BumpScale", 0.75f);
             return mat;
+        }
+
+        private static Texture2D GenerateNormalFromHeight(Texture2D src, float strength)
+        {
+            int w = src.width;
+            int h = src.height;
+            Texture2D norm = new Texture2D(w, h, TextureFormat.RGBA32, true, true);
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float l = src.GetPixel((x - 1 + w) % w, y).grayscale;
+                    float r = src.GetPixel((x + 1) % w, y).grayscale;
+                    float d = src.GetPixel(x, (y - 1 + h) % h).grayscale;
+                    float u = src.GetPixel(x, (y + 1) % h).grayscale;
+                    Vector3 n = new Vector3((l - r) * strength, (d - u) * strength, 1f).normalized;
+                    norm.SetPixel(x, y, new Color(n.x * 0.5f + 0.5f, n.y * 0.5f + 0.5f, n.z * 0.5f + 0.5f, 1f));
+                }
+            }
+            norm.Apply();
+            return norm;
         }
 
         private static Material CreateEmissiveMaterial(Color emission)

@@ -87,6 +87,7 @@ namespace DreamsOfBlood.Core
         public ZoneId CurrentZone { get; private set; } = ZoneId.Mall;
         public GameEndReason EndReason { get; private set; } = GameEndReason.None;
         public bool IsGameEnded => EndReason != GameEndReason.None;
+        public static string LastEndSummary { get; private set; } = string.Empty;
 
         public bool VisitedFloor2Today { get; private set; }
         public bool InvestigatedToday { get; private set; }
@@ -94,7 +95,6 @@ namespace DreamsOfBlood.Core
 
         public event Action OnStateChanged;
         public event Action<string> OnStatusMessage;
-        public event Action<DreamDefinitionSO> OnDreamTriggered;
         public event Action<GameEndReason> OnGameEnded;
 
         private string SaveFilePath => Path.Combine(Application.persistentDataPath, "dreamsofblood_save.json");
@@ -115,7 +115,87 @@ namespace DreamsOfBlood.Core
                 database = Resources.Load<GameDatabaseSO>("GameDatabase");
             }
 
+            EnsureRuntimeDatabaseEntries();
             InitializeNewGame();
+        }
+
+        private void EnsureRuntimeDatabaseEntries()
+        {
+            if (database == null)
+            {
+                database = ScriptableObject.CreateInstance<GameDatabaseSO>();
+                database.balanceConfig = ScriptableObject.CreateInstance<GameBalanceConfigSO>();
+            }
+
+            AddRuntimeTenantIfMissing("resident_1", "Resident 1", ZoneId.VictimApartment, 2, 10, false, false, false,
+                "\"Did you hear the hallway around midnight?\"",
+                "\"I keep my deadbolt thrown these days.\"",
+                "\"I saw someone in heavy boots hurry toward the stairs from 1B.\"",
+                "\"Don't flash fake authority at me.\"",
+                "\"Keep your $10. Boots went up toward Floor 2.\"",
+                "", "clue_footsteps", "");
+
+            AddRuntimeTenantIfMissing("resident_4", "Resident 4", ZoneId.KillerApartment, 2, 20, false, false, false,
+                "\"Floor 2 gives me the creeps.\"",
+                "\"Resident 2 barely talks to anyone.\"",
+                "\"I spotted coveralls by the trash chute after midnight.\"",
+                "\"Leave me out of this.\"",
+                "\"Resident 2 kept a spare key ring in their workbench.\"",
+                "", "clue_coveralls_sighting", "");
+
+            AddRuntimeTenantIfMissing("resident_5", "Resident 5", ZoneId.PoliceStation, 2, 20, false, false, true,
+                "\"I was asleep on Floor 3. Prove otherwise.\"",
+                "\"Everyone in this building has a temper.\"",
+                "\"Fine, I yelled at 1B last week—that doesn't make me a killer!\"",
+                "\"Get out of my flat!\"",
+                "\"I threw out old work gloves, nothing else.\"",
+                "", "clue_argument_witness", "");
+
+            AddRuntimeClueIfMissing("clue_footsteps", "Midnight Bootprints", "Resident 1 heard heavy boots heading up from 1B toward Floor 2.", ClueCategory.Interrogation, "resident_2", true);
+            AddRuntimeClueIfMissing("clue_coveralls_sighting", "Coveralls Sighting", "Resident 4 saw someone in maintenance coveralls at the Floor 2 chute.", ClueCategory.Interrogation, "resident_2", true);
+            AddRuntimeClueIfMissing("clue_spare_key_log", "Duplicate Key Ledger", "A ledger in Flat 2B notes Resident 2 copied master keys.", ClueCategory.Evidence, "resident_2", true);
+            AddRuntimeClueIfMissing("clue_argument_witness", "Hallway Argument", "Resident 5 had a loud argument with 1B days ago (red herring).", ClueCategory.Interrogation, "resident_5", false);
+            AddRuntimeClueIfMissing("clue_torn_gloves", "Torn Work Gloves", "Found in Flat 3B closet; paint-stained, not blood (red herring).", ClueCategory.Evidence, "resident_5", false);
+            AddRuntimeClueIfMissing("clue_angry_note_3b", "Threatening Note (3B)", "Found in Flat 3B desk: 'Keep the noise down or else' (red herring).", ClueCategory.Evidence, "resident_5", false);
+            AddRuntimeClueIfMissing("clue_spare_key_missing", "Missing Spare Key (3A)", "Resident 3's spare key to 1B is missing from their drawer (red herring).", ClueCategory.Evidence, "resident_3", false);
+            AddRuntimeClueIfMissing("clue_late_visit_3a", "Late Night Receipt (3A)", "Receipt placing Resident 3 near Floor 1 late that night (red herring).", ClueCategory.Evidence, "resident_3", false);
+        }
+
+        private void AddRuntimeTenantIfMissing(string id, string role, ZoneId zone, int alert, int diff, bool police, bool killer, bool suspect,
+            string greet, string friendly, string detOk, string detFail, string bribeOk, string secretLine, string grantedClue, string secretClue)
+        {
+            if (database.GetTenant(id) != null) return;
+            TenantDefinitionSO t = ScriptableObject.CreateInstance<TenantDefinitionSO>();
+            t.tenantId = id;
+            t.roleTitle = role;
+            t.homeZone = zone;
+            t.alertness = alert;
+            t.interrogationDifficulty = diff;
+            t.isPolice = police;
+            t.isKiller = killer;
+            t.isSuspect = suspect;
+            t.greetingLine = greet;
+            t.friendlyChatLine = friendly;
+            t.detectiveSuccessLine = detOk;
+            t.detectiveFailLine = detFail;
+            t.bribeSuccessLine = bribeOk;
+            t.secretRevealLine = secretLine;
+            t.grantedClueId = grantedClue;
+            t.secretClueId = secretClue;
+            database.tenants.Add(t);
+        }
+
+        private void AddRuntimeClueIfMissing(string id, string title, string desc, ClueCategory cat, string suspectId, bool isTrue)
+        {
+            if (database.GetClue(id) != null) return;
+            ClueDefinitionSO c = ScriptableObject.CreateInstance<ClueDefinitionSO>();
+            c.clueId = id;
+            c.title = title;
+            c.description = desc;
+            c.category = cat;
+            c.linkedSuspectId = suspectId;
+            c.isTrueClue = isTrue;
+            database.clues.Add(c);
         }
 
         public void InitializeNewGame()
@@ -232,8 +312,6 @@ namespace DreamsOfBlood.Core
                 KillerAggro = Mathf.Max(0, KillerAggro - aggroDecay);
             }
 
-            DreamDefinitionSO dream = TryPickDreamForNight(CurrentDay);
-
             CurrentDay++;
             CurrentSlot = TimeSlot.Morning;
             VisitedFloor2Today = false;
@@ -247,59 +325,7 @@ namespace DreamsOfBlood.Core
 
             SaveDayStart();
             OnStateChanged?.Invoke();
-
-            if (dream != null)
-            {
-                OnDreamTriggered?.Invoke(dream);
-            }
-            else
-            {
-                Notify($"Day {CurrentDay} begins. +${dailyIncome}. Energy restored to {Energy}.");
-            }
-        }
-
-        private DreamDefinitionSO TryPickDreamForNight(int nightNumber)
-        {
-            if (database == null || database.dreams.Count == 0) return null;
-
-            GameBalanceConfigSO cfg = Config;
-            bool guaranteed = false;
-            if (cfg != null && cfg.guaranteedDreamNights != null)
-            {
-                for (int i = 0; i < cfg.guaranteedDreamNights.Length; i++)
-                {
-                    if (cfg.guaranteedDreamNights[i] == nightNumber)
-                    {
-                        guaranteed = true;
-                        break;
-                    }
-                }
-            }
-
-            float chance = cfg != null ? cfg.randomDreamChance : 0.30f;
-            if (!guaranteed && UnityEngine.Random.value > chance)
-            {
-                return null;
-            }
-
-            List<DreamDefinitionSO> candidates = new List<DreamDefinitionSO>();
-            for (int i = 0; i < database.dreams.Count; i++)
-            {
-                DreamDefinitionSO d = database.dreams[i];
-                if (d == null) continue;
-                if (_collectedClues.Count >= d.minCluesRequired &&
-                    (string.IsNullOrEmpty(d.hintedClueId) || _collectedClues.Contains(d.hintedClueId)))
-                {
-                    candidates.Add(d);
-                }
-            }
-
-            if (candidates.Count == 0)
-            {
-                return database.dreams[UnityEngine.Random.Range(0, database.dreams.Count)];
-            }
-
-            return candidates[UnityEngine.Random.Range(0, candidates.Count)];
+            Notify($"Day {CurrentDay} begins. +${dailyIncome}. Energy restored to {Energy}.");
         }
 
         public int GetSkillLevel(SkillType skill)
@@ -610,6 +636,17 @@ namespace DreamsOfBlood.Core
             PlayerPrefs.SetInt(UI.UIManager.LastScorePrefKey, score);
             PlayerPrefs.SetFloat(UI.UIManager.LastTimeSecondsPrefKey, Time.timeSinceLevelLoad);
             PlayerPrefs.Save();
+
+            LastEndSummary = reason switch
+            {
+                GameEndReason.Won => $"CASE SOLVED! You exposed Resident 2 and survived (Energy {Energy}, Aggro {KillerAggro}).",
+                GameEndReason.Arrested => "ARRESTED: Police Suspicion reached 100%.",
+                GameEndReason.KilledOnFloor2 => "KILLED: Resident 2 caught you on Floor 2 at 100% Aggro.",
+                GameEndReason.SecondWrongAccusation => "CASE CLOSED: Two wrong accusations cost you the investigation.",
+                GameEndReason.OutOfDays => "TIME UP: You ran out of days before solving the murder.",
+                GameEndReason.DiedInConfrontation => "KILLED IN CONFRONTATION: You exposed Resident 2, but lacked Energy >= 3 or had Aggro >= 70.",
+                _ => "Investigation ended."
+            };
 
             OnStateChanged?.Invoke();
             OnGameEnded?.Invoke(reason);

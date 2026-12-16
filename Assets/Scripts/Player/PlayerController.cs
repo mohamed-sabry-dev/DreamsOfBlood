@@ -30,6 +30,11 @@ namespace DreamsOfBlood.Player
         private float _pitch;
         private float _standPivotY;
         private bool _isCrouching;
+        private float _bobTimer;
+
+        public bool IsMoving { get; private set; }
+        public bool IsCrouching => _isCrouching;
+        public bool IsSprinting { get; private set; }
 
         private void Awake()
         {
@@ -117,6 +122,29 @@ namespace DreamsOfBlood.Player
             }
 
             float speed = _isCrouching ? crouchSpeed : (IsSprintHeld() ? sprintSpeed : walkSpeed);
+            IsSprinting = !_isCrouching && IsSprintHeld();
+            IsMoving = _controller.isGrounded && move.sqrMagnitude > 0.05f;
+
+            if (cameraPivot != null)
+            {
+                float baseY = _isCrouching ? _standPivotY * 0.55f : _standPivotY;
+                if (IsMoving)
+                {
+                    float bobFreq = _isCrouching ? 6f : (IsSprinting ? 13f : 9.5f);
+                    float bobAmp = _isCrouching ? 0.02f : (IsSprinting ? 0.06f : 0.04f);
+                    _bobTimer += Time.deltaTime * bobFreq;
+                    Vector3 cp = cameraPivot.localPosition;
+                    cp.y = baseY + Mathf.Sin(_bobTimer) * bobAmp;
+                    cameraPivot.localPosition = cp;
+                }
+                else
+                {
+                    _bobTimer = 0f;
+                    Vector3 cp = cameraPivot.localPosition;
+                    cp.y = Mathf.Lerp(cp.y, baseY, Time.deltaTime * 10f);
+                    cameraPivot.localPosition = cp;
+                }
+            }
 
             if (_controller.isGrounded && _verticalVelocity < 0f)
             {

@@ -41,8 +41,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 60b241d3a7e7d93d18dd30e27ae54004, type: 2}
   - {fileID: 11400000, guid: 1e041e7faac9e1eee816fa42bb6dd934, type: 2}
   - {fileID: 11400000, guid: eaaedc182e5f2bbb88106e95b036a240, type: 2}
-  dreams:
-  - {fileID: 11400000, guid: 84cd32aa6937d6a4c8f1f09785a99486, type: 2}
-  - {fileID: 11400000, guid: 759c7d1e4ea6016289c02901ef100f65, type: 2}
-  - {fileID: 11400000, guid: dc5b2218bd649fa48a57ec077ee59e93, type: 2}
-  - {fileID: 11400000, guid: 87f131e8b292b2507bf13cb11c7732f2, type: 2}
+  dreams: []
