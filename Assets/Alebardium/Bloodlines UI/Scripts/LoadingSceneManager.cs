@@ -5,9 +5,6 @@ using System.Collections;
 
 namespace BloodlinesUI
 {
-    /// <summary>
-    /// Loading scene manager, controlling loading animation
-    /// </summary>
     public class LoadingSceneManager : MonoBehaviour
     {
         [Header("Loading Components")]
@@ -30,9 +27,6 @@ namespace BloodlinesUI
             StartLoading();
         }
         
-        /// <summary>
-        /// Starts loading animation
-        /// </summary>
         public void StartLoading()
         {
             if (loadingCoroutine != null)
@@ -49,9 +43,6 @@ namespace BloodlinesUI
             hideCoroutine = StartCoroutine(HideObjectsAfterDelay());
         }
         
-        /// <summary>
-        /// Stops loading animation
-        /// </summary>
         public void StopLoading()
         {
             if (loadingCoroutine != null)
@@ -67,9 +58,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Loading animation for slider and text
-        /// </summary>
         private IEnumerator LoadingAnimation()
         {
             float elapsedTime = 0f;
@@ -89,9 +77,6 @@ namespace BloodlinesUI
             UpdateText(1f);
         }
         
-        /// <summary>
-        /// Hiding objects after specified delay
-        /// </summary>
         private IEnumerator HideObjectsAfterDelay()
         {
             yield return new WaitForSeconds(loadingDuration + hideDelay);
@@ -99,9 +84,6 @@ namespace BloodlinesUI
             HideObjects();
         }
         
-        /// <summary>
-        /// Updates slider value
-        /// </summary>
         private void UpdateSlider(float progress)
         {
             if (loadingSlider != null)
@@ -110,9 +92,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Updates loading text
-        /// </summary>
         private void UpdateText(float progress)
         {
             if (loadingText != null)
@@ -122,9 +101,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Hides specified objects
-        /// </summary>
         private void HideObjects()
         {
             if (objectsToHide != null)
@@ -139,9 +115,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Shows specified objects
-        /// </summary>
         public void ShowObjects()
         {
             if (objectsToHide != null)
@@ -156,17 +129,11 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Sets loading duration
-        /// </summary>
         public void SetLoadingDuration(float duration)
         {
             loadingDuration = Mathf.Max(0.1f, duration);
         }
         
-        /// <summary>
-        /// Sets hide delay for objects
-        /// </summary>
         public void SetHideDelay(float delay)
         {
             hideDelay = Mathf.Max(0f, delay);

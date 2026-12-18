@@ -3,18 +3,10 @@ using UnityEngine.UI;
 
 namespace BloodlinesUI
 {
-    /// <summary>
-    /// Sound manager for controlling audio settings
-    /// </summary>
     public class SoundManager : MonoBehaviour
     {
         public static SoundManager Instance { get; private set; }
 
-        /// <summary>
-        /// Resets static state before each Play session.
-        /// Required because 'Fast Enter Play Mode' (default since Unity 6) does not
-        /// reload the domain, so static fields keep their values between sessions.
-        /// </summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
@@ -44,10 +36,6 @@ namespace BloodlinesUI
             if (Instance == null)
             {
                 Instance = this;
-                // DontDestroyOnLoad only works on root GameObjects. In the demo scene
-                // this manager lives as a UI element under a Canvas, and detaching a UI
-                // child from its Canvas would break its rendering. So only persist across
-                // scenes when this object is actually a root object.
                 if (transform.parent == null)
                 {
                     DontDestroyOnLoad(gameObject);
@@ -66,9 +54,6 @@ namespace BloodlinesUI
             SetupAudioSource();
         }
         
-        /// <summary>
-        /// Initialize audio settings
-        /// </summary>
         private void InitializeAudio()
         {
             isSoundEnabled = PlayerPrefs.GetInt("SoundEnabled", defaultSoundEnabled ? 1 : 0) == 1;
@@ -79,9 +64,6 @@ namespace BloodlinesUI
             ApplyAudioSettings();
         }
         
-        /// <summary>
-        /// Setup UI control elements
-        /// </summary>
         private void SetupUIControls()
         {
             if (soundToggle != null)
@@ -97,9 +79,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Setup AudioSource
-        /// </summary>
         private void SetupAudioSource()
         {
             if (audioSource == null)
@@ -116,10 +95,6 @@ namespace BloodlinesUI
             audioSource.loop = false;
         }
         
-        /// <summary>
-        /// Sound toggle state change handler
-        /// </summary>
-        /// <param name="isEnabled">Is sound enabled</param>
         public void OnSoundToggleChanged(bool isEnabled)
         {
             isSoundEnabled = isEnabled;
@@ -129,10 +104,6 @@ namespace BloodlinesUI
             ApplyAudioSettings();
         }
         
-        /// <summary>
-        /// Volume slider value change handler
-        /// </summary>
-        /// <param name="volume">New volume value</param>
         public void OnVolumeSliderChanged(float volume)
         {
             currentVolume = volume;
@@ -142,9 +113,6 @@ namespace BloodlinesUI
             ApplyAudioSettings();
         }
         
-        /// <summary>
-        /// Apply audio settings
-        /// </summary>
         private void ApplyAudioSettings()
         {
             if (audioSource != null)
@@ -153,11 +121,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Play sound
-        /// </summary>
-        /// <param name="clip">Audio clip</param>
-        /// <param name="volume">Volume (0-1)</param>
         public void PlaySound(AudioClip clip, float volume = 1f)
         {
             if (audioSource != null && clip != null && isSoundEnabled)
@@ -166,10 +129,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Play hover sound
-        /// </summary>
-        /// <param name="clip">Audio clip</param>
         public void PlayHoverSound(AudioClip clip)
         {
             if (audioSource != null && clip != null && isSoundEnabled)
@@ -178,10 +137,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Play click sound
-        /// </summary>
-        /// <param name="clip">Audio clip</param>
         public void PlayClickSound(AudioClip clip)
         {
             if (audioSource != null && clip != null && isSoundEnabled)
@@ -190,10 +145,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Enable/disable sound programmatically
-        /// </summary>
-        /// <param name="enabled">Enable sound</param>
         public void SetSoundEnabled(bool enabled)
         {
             if (soundToggle != null)
@@ -206,10 +157,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Set volume programmatically
-        /// </summary>
-        /// <param name="volume">Volume value (0-1)</param>
         public void SetVolume(float volume)
         {
             volume = Mathf.Clamp01(volume);
@@ -224,10 +171,6 @@ namespace BloodlinesUI
             }
         }
         
-        /// <summary>
-        /// Set hover volume scale
-        /// </summary>
-        /// <param name="scale">Scale factor (0-1)</param>
         public void SetHoverScale(float scale)
         {
             hoverScale = Mathf.Clamp01(scale);
@@ -235,10 +178,6 @@ namespace BloodlinesUI
             PlayerPrefs.Save();
         }
         
-        /// <summary>
-        /// Set click volume scale
-        /// </summary>
-        /// <param name="scale">Scale factor (0-1)</param>
         public void SetClickScale(float scale)
         {
             clickScale = Mathf.Clamp01(scale);
@@ -246,37 +185,21 @@ namespace BloodlinesUI
             PlayerPrefs.Save();
         }
         
-        /// <summary>
-        /// Get current sound state
-        /// </summary>
-        /// <returns>Is sound enabled</returns>
         public bool IsSoundEnabled()
         {
             return isSoundEnabled;
         }
         
-        /// <summary>
-        /// Get current volume
-        /// </summary>
-        /// <returns>Current volume (0-1)</returns>
         public float GetCurrentVolume()
         {
             return currentVolume;
         }
         
-        /// <summary>
-        /// Get hover volume scale
-        /// </summary>
-        /// <returns>Hover scale (0-1)</returns>
         public float GetHoverScale()
         {
             return hoverScale;
         }
         
-        /// <summary>
-        /// Get click volume scale
-        /// </summary>
-        /// <returns>Click scale (0-1)</returns>
         public float GetClickScale()
         {
             return clickScale;

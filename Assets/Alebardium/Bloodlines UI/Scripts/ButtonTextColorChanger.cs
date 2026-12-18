@@ -5,9 +5,6 @@ using UnityEngine.EventSystems;
 
 namespace BloodlinesUI
 {
-    /// <summary>
-    /// Component for managing button text color states based on interaction
-    /// </summary>
     public class ButtonTextColorChanger : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
     {
         public TextMeshProUGUI buttonText;
@@ -43,10 +40,6 @@ namespace BloodlinesUI
             }
         }
 
-        /// <summary>
-        /// Handle pointer enter event
-        /// </summary>
-        /// <param name="eventData">Pointer event data</param>
         public void OnPointerEnter(PointerEventData eventData)
         {
             if (isDisabled) return;
@@ -56,10 +49,6 @@ namespace BloodlinesUI
                 buttonText.color = highlightedColor;
         }
 
-        /// <summary>
-        /// Handle pointer exit event
-        /// </summary>
-        /// <param name="eventData">Pointer event data</param>
         public void OnPointerExit(PointerEventData eventData)
         {
             if (isDisabled) return;
@@ -69,10 +58,6 @@ namespace BloodlinesUI
                 buttonText.color = defaultColor;
         }
 
-        /// <summary>
-        /// Handle pointer down event
-        /// </summary>
-        /// <param name="eventData">Pointer event data</param>
         public void OnPointerDown(PointerEventData eventData)
         {
             if (isDisabled) return;
@@ -81,10 +66,6 @@ namespace BloodlinesUI
             buttonText.color = pressedColor;
         }
 
-        /// <summary>
-        /// Handle pointer up event
-        /// </summary>
-        /// <param name="eventData">Pointer event data</param>
         public void OnPointerUp(PointerEventData eventData)
         {
             if (isDisabled) return;
@@ -93,9 +74,6 @@ namespace BloodlinesUI
             buttonText.color = isHighlighted ? highlightedColor : defaultColor;
         }
 
-        /// <summary>
-        /// Update text color based on current state
-        /// </summary>
         private void UpdateTextColor()
         {
             if (buttonText == null) return;
@@ -115,9 +93,6 @@ namespace BloodlinesUI
             }
         }
 
-        /// <summary>
-        /// Enables button
-        /// </summary>
         public void EnableButton()
         {
             if (button != null)
@@ -128,9 +103,6 @@ namespace BloodlinesUI
             }
         }
 
-        /// <summary>
-        /// Disables button
-        /// </summary>
         public void DisableButton()
         {
             if (button != null)
